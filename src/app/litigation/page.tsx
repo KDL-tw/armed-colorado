@@ -53,7 +53,13 @@ export default async function LitigationPage() {
                 Complaint filed {c.filed}
               </p>
             ) : null}
-            {c.parties ? (
+            {c.plaintiffs ? (
+              <p className="mt-2 max-w-3xl text-sm text-muted">{c.plaintiffs}</p>
+            ) : null}
+            {c.defendants ? (
+              <p className="max-w-3xl text-sm text-muted">{c.defendants}</p>
+            ) : null}
+            {!c.plaintiffs && !c.defendants && c.parties ? (
               <p className="mt-2 max-w-3xl text-sm text-muted">{c.parties}</p>
             ) : null}
             {c.note ? (

@@ -51,7 +51,13 @@ export default async function LitigationDetailPage({ params }: Props) {
           </p>
         ) : null}
         <p className="mt-3 leading-relaxed text-muted">{c.summary}</p>
-        {c.parties ? (
+        {c.plaintiffs ? (
+          <p className="mt-4 text-sm text-muted">{c.plaintiffs}</p>
+        ) : null}
+        {c.defendants ? (
+          <p className="text-sm text-muted">{c.defendants}</p>
+        ) : null}
+        {!c.plaintiffs && !c.defendants && c.parties ? (
           <p className="mt-4 text-sm text-muted">{c.parties}</p>
         ) : null}
       </section>
