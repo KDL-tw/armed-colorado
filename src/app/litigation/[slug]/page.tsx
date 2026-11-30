@@ -29,15 +29,25 @@ export default async function LitigationDetailPage({ params }: Props) {
       {c.docket ? (
         <p className="mt-1 text-sm text-muted">Docket {c.docket}</p>
       ) : null}
+      {c.filed ? (
+        <p className="mt-1 text-sm text-muted">Complaint filed {c.filed}</p>
+      ) : null}
+      {c.docket_url ? (
+        <a
+          href={c.docket_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-1 inline-block text-sm text-oxblood underline underline-offset-4"
+        >
+          Court docket (official court documents) →
+        </a>
+      ) : null}
 
       <section className="mt-10">
         <h2 className="font-display text-3xl text-navy">Overview</h2>
         <p className="mt-3 leading-relaxed text-muted">{c.summary}</p>
         {c.parties ? (
-          <p className="mt-4 text-sm text-muted">
-            <span className="text-navy">Parties: </span>
-            {c.parties}
-          </p>
+          <p className="mt-4 text-sm text-muted">{c.parties}</p>
         ) : null}
       </section>
 

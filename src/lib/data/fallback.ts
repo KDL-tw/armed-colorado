@@ -7,6 +7,10 @@ export type LitigationCase = {
   title: string;
   court: string | null;
   docket: string | null;
+  /** Exact date the complaint was filed, per the filed court documents */
+  filed?: string | null;
+  /** Official court documents (docket) page for this specific case */
+  docket_url?: string | null;
   parties: string | null;
   status: string;
   summary: string;
@@ -69,11 +73,14 @@ export const FALLBACK_CASES: LitigationCase[] = [
     title: "Garcia v. Polis",
     court: "U.S. District Court for the District of Colorado",
     docket: "1:23-cv-02563",
+    filed: "October 1, 2023",
+    docket_url:
+      "https://www.courtlistener.com/docket/67846039/rocky-mountain-gun-owners-v-polis/",
     parties:
-      "Alicia Garcia and Rocky Mountain Gun Owners v. Jared Polis (Governor) et al.",
+      "Plaintiffs: Rocky Mountain Gun Owners; Alicia Garcia. Defendant: Jared S. Polis, in his official capacity as Governor of the State of Colorado.",
     status: "active",
     summary:
-      "Federal challenge to HB23-1219, the 2023 Waiting Period to Deliver a Firearm Act (three-day delay after background check). Filed October 1, 2023; preliminary injunction denied November 2023; 10th Circuit appeal No. 23-1380. Verify latest docket entries before relying on status.",
+      "The complaint challenges C.R.S. § 18-12-115, the “Waiting Period Act” enacted by HB23-1219 and signed by Governor Polis on April 28, 2023, which took effect October 1, 2023. The statute makes it unlawful for a seller to deliver a purchased firearm until the later of three days after the background check is initiated or the Colorado bureau’s approval after completing the check, even if the purchaser passes the check immediately. Plaintiffs allege the Second Amendment’s plain text covers possessing bearable arms, so the Act is presumptively unconstitutional under Bruen and Colorado cannot point to any historical tradition of purchase waiting periods to justify it, the earliest of which dates to 1923. Individual plaintiff Alicia Garcia alleges that on October 1, 2023 she bought a lever-action .357/.38 Special rifle at Triple J Armory, passed her background check, paid the full price, and took title, but the store refused to deliver the firearm solely because of the Act. Plaintiffs seek a declaratory judgment that the Act is unconstitutional, a TRO and preliminary and permanent injunction against its enforcement, and remedies and attorneys’ fees under 42 U.S.C. § 1983.",
     timeline: [
       { date: "2023-10-01", label: "Complaint filed (1:23-cv-02563)" },
       {
@@ -83,12 +90,16 @@ export const FALLBACK_CASES: LitigationCase[] = [
     ],
     sources: [
       {
-        label: "MSLF case page",
-        url: "https://mslegal.org/cases/garcia-v-polis/",
-      },
-      {
         label: "CourtListener docket",
         url: "https://www.courtlistener.com/docket/67846039/rocky-mountain-gun-owners-v-polis/",
+      },
+      {
+        label: "Complaint (PDF)",
+        url: "https://storage.courtlistener.com/recap/gov.uscourts.cod.227987/gov.uscourts.cod.227987.1.0.pdf",
+      },
+      {
+        label: "MSLF case page",
+        url: "https://mslegal.org/cases/garcia-v-polis/",
       },
     ],
   },
@@ -97,19 +108,30 @@ export const FALLBACK_CASES: LitigationCase[] = [
     title: "Del Toro v. Polis",
     court: "U.S. District Court for the District of Colorado",
     docket: "1:25-cv-02725",
+    filed: "September 2, 2025",
+    docket_url:
+      "https://www.courtlistener.com/docket/71251750/del-toro-v-polis/",
     parties:
-      "Del Toro et al. & Colorado State Shooting Association v. Polis et al.",
+      "Plaintiffs: Israel Del Toro, Kathleen Clayton, Luke Sorensen, Nathanael Skiver, Jason Reeves, Garrett Flicker, and the Colorado State Shooting Association. Defendants: Jared Schutz Polis (Governor), Philip Jacob Weiser (Attorney General), and Michael J. Allen (District Attorney, Fourth Judicial District), each in his official capacity.",
     status: "active",
     summary:
-      "Federal challenge to SB25-003 on Second Amendment grounds. Plaintiffs include CSSA; Mountain States Legal Foundation is counsel.",
+      "The complaint challenges the constitutionality of SB25-003, the “Act Concerning the Prohibition of Certain Semiautomatic Firearms and Rapid-Fire Devices,” signed by Governor Polis on April 10, 2025. The Act makes it a crime to manufacture, distribute, transfer, sell, or purchase most specified semiautomatic firearms unless the buyer first obtains a “Firearms Safety Course Eligibility Card” after completing safety courses and passing an instructor-administered exam with a score of at least ninety percent, with that permit-to-purchase scheme taking effect August 1, 2026; it also reclassifies rapid-fire devices such as forced-reset triggers as “dangerous weapons” (a class 5 felony) and bans the transfer, purchase, sale, and possession of large-capacity magazines. Plaintiffs allege the Act’s restrictions on arms-bearing conduct are covered by the Second Amendment’s plain text and are presumptively unconstitutional under Bruen because no relevantly similar historical analogue existed at the Founding. Lead plaintiff Israel Del Toro, a disabled Air Force veteran who lost a hand in an IED blast in Afghanistan, alleges he relies on a forced-reset trigger and an AR-platform pistol with a stabilizing brace that the Act would criminalize, and that the Act provides no accommodation for disabled persons. Plaintiffs seek a declaratory judgment that the Act violates the Second Amendment on its face and as applied, a permanent injunction against enforcement by Governor Polis, Attorney General Weiser, and District Attorney Allen, and damages and attorneys’ fees under 42 U.S.C. § 1983.",
     timeline: [
       { date: "2025-09-02", label: "Complaint filed" },
       {
         date: "2026",
-        label: "Motion practice ongoing — check Justia / PACER",
+        label: "Motion practice ongoing — check CourtListener / PACER",
       },
     ],
     sources: [
+      {
+        label: "CourtListener docket",
+        url: "https://www.courtlistener.com/docket/71251750/del-toro-v-polis/",
+      },
+      {
+        label: "Complaint (PDF)",
+        url: "https://storage.courtlistener.com/recap/gov.uscourts.cod.246985/gov.uscourts.cod.246985.1.0.pdf",
+      },
       {
         label: "Justia docket",
         url: "https://dockets.justia.com/docket/colorado/codce/1:2025cv02725/246985",
@@ -129,14 +151,26 @@ export const FALLBACK_CASES: LitigationCase[] = [
     title: "DOJ v. Denver",
     court: "U.S. District Court for the District of Colorado",
     docket: "1:26-cv-01929",
-    parties: "United States v. City and County of Denver; Denver Police Department",
+    filed: "May 5, 2026",
+    docket_url:
+      "https://www.courtlistener.com/docket/73295484/united-states-v-city-and-county-of-denver-colorado/",
+    parties:
+      "Plaintiff: United States of America. Defendants: City and County of Denver, Colorado; Denver Police Department.",
     status: "active",
     summary:
-      "DOJ suit filed May 5, 2026, challenging Denver's ordinance banning semi-automatic rifles (so-called 'assault weapons') as an unconstitutional Second Amendment restriction.",
+      "The complaint, filed by the United States under the pattern-or-practice provision of the Violent Crime Control and Law Enforcement Act (34 U.S.C. § 12601), challenges Denver Municipal Code § 38-121(c), which makes it a crime to carry, store, keep, manufacture, sell, or otherwise possess an “assault weapon” within the city. The ordinance defines “assault weapon” to include semiautomatic pistols and centerfire rifles with magazines holding more than fifteen rounds and semiautomatic shotguns with folding stocks or magazines holding more than six rounds, which the complaint alleges effectively bans AR-15-style rifles with standard-capacity magazines. The United States alleges that AR-15-style rifles are arms in common use — tens of millions are owned for lawful purposes including target shooting, home defense, and hunting — so the ordinance is presumptively unconstitutional under the first step of Bruen and Denver cannot justify it by reference to historical tradition. The complaint further alleges that Denver police officers are under a duty to, and routinely do, enforce the ordinance, constituting a pattern or practice of depriving persons of their Second Amendment rights. The United States seeks declaratory and injunctive relief barring Denver law enforcement from enforcing the ordinance’s ban on possession of AR-15-style rifles with standard-capacity magazines.",
     timeline: [
       { date: "2026-05-05", label: "Complaint filed (1:26-cv-01929)" },
+      {
+        date: "2026-10-30",
+        label: "Consolidated with USA v. Colorado (1:26-cv-01950); this case is the lead case",
+      },
     ],
     sources: [
+      {
+        label: "CourtListener docket",
+        url: "https://www.courtlistener.com/docket/73295484/united-states-v-city-and-county-of-denver-colorado/",
+      },
       {
         label: "DOJ press release",
         url: "https://www.justice.gov/opa/pr/justice-department-sues-city-denver-unconstitutional-weapons-bans",
@@ -149,14 +183,26 @@ export const FALLBACK_CASES: LitigationCase[] = [
     title: "DOJ v. Colorado",
     court: "U.S. District Court for the District of Colorado",
     docket: "1:26-cv-01950",
-    parties: "United States v. State of Colorado",
+    filed: "May 6, 2026",
+    docket_url:
+      "https://www.courtlistener.com/docket/73301783/united-states-v-state-of-colorado/",
+    parties:
+      "Plaintiff: United States of America. Defendants: State of Colorado; Colorado Department of Public Safety.",
     status: "active",
     summary:
-      "DOJ suit filed May 6, 2026, challenging Colorado's ban on standard-capacity (large) firearm magazines as an unconstitutional Second Amendment restriction.",
+      "The complaint, filed by the United States under the pattern-or-practice provision of the Violent Crime Control and Law Enforcement Act (34 U.S.C. § 12601), challenges Colorado’s magazine ban, C.R.S. § 18-12-302, which makes it a crime to sell, transfer, or possess a “large-capacity magazine” — defined in C.R.S. § 18-12-301(2) as a magazine with a capacity of more than fifteen rounds. The complaint alleges that magazines holding more than fifteen rounds are in fact the standard capacity for many popular firearms, including the AR-15, the most popular rifle in America, and that law-abiding Americans own and use hundreds of millions of them for lawful purposes. Because the ban targets arms in common use, the United States contends the statute is presumptively unconstitutional under Bruen and the State cannot point to any historical tradition of regulating magazine capacity to justify it. The complaint alleges that the Colorado State Patrol and the Colorado Bureau of Investigation enforce the ban, constituting a pattern or practice of law enforcement conduct that deprives Coloradans of their Second Amendment rights. The United States seeks declaratory and injunctive relief under 34 U.S.C. § 12601(b) to eliminate the pattern or practice.",
     timeline: [
       { date: "2026-05-06", label: "Complaint filed (1:26-cv-01950)" },
+      {
+        date: "2026-10-30",
+        label: "Consolidated into USA v. Denver (1:26-cv-01929), the lead case",
+      },
     ],
     sources: [
+      {
+        label: "CourtListener docket",
+        url: "https://www.courtlistener.com/docket/73301783/united-states-v-state-of-colorado/",
+      },
       {
         label: "DOJ press release",
         url: "https://www.justice.gov/opa/pr/justice-department-sues-state-colorado-unconstitutional-weapons-ban",
