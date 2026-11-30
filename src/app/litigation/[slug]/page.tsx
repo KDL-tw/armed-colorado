@@ -45,6 +45,11 @@ export default async function LitigationDetailPage({ params }: Props) {
 
       <section className="mt-10">
         <h2 className="font-display text-3xl text-navy">Overview</h2>
+        {c.note ? (
+          <p className="mt-3 max-w-2xl border-l-2 border-amber/40 pl-3 text-sm text-muted">
+            {c.note}
+          </p>
+        ) : null}
         <p className="mt-3 leading-relaxed text-muted">{c.summary}</p>
         {c.parties ? (
           <p className="mt-4 text-sm text-muted">{c.parties}</p>

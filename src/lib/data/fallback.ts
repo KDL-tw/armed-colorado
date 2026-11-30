@@ -11,6 +11,8 @@ export type LitigationCase = {
   filed?: string | null;
   /** Official court documents (docket) page for this specific case */
   docket_url?: string | null;
+  /** Note rendered before the description (e.g. consolidation history) */
+  note?: string | null;
   parties: string | null;
   status: string;
   summary: string;
@@ -148,66 +150,56 @@ export const FALLBACK_CASES: LitigationCase[] = [
   },
   {
     slug: "doj-v-denver",
-    title: "DOJ v. Denver",
+    title: "DOJ v. Denver & Colorado",
     court: "U.S. District Court for the District of Colorado",
-    docket: "1:26-cv-01929",
+    docket: "1:26-cv-01929 (lead case, consolidated with 1:26-cv-01950)",
     filed: "May 5, 2026",
     docket_url:
       "https://www.courtlistener.com/docket/73295484/united-states-v-city-and-county-of-denver-colorado/",
+    note:
+      "Originally two separate cases: United States v. City and County of Denver, No. 1:26-cv-01929 (complaint filed May 5, 2026, challenging Denver's “assault weapons” ordinance) and United States v. State of Colorado, No. 1:26-cv-01950 (complaint filed May 6, 2026, challenging the state magazine ban). Consolidated on October 30, 2026 by Judge S. Kato Crews; 1:26-cv-01929 is the lead case and all future filings are made there.",
     parties:
-      "Plaintiff: United States of America. Defendants: City and County of Denver, Colorado; Denver Police Department.",
+      "Plaintiff: United States of America. Defendants: City and County of Denver, Colorado; Denver Police Department; State of Colorado; Colorado Department of Public Safety.",
     status: "active",
     summary:
-      "The complaint, filed by the United States under the pattern-or-practice provision of the Violent Crime Control and Law Enforcement Act (34 U.S.C. § 12601), challenges Denver Municipal Code § 38-121(c), which makes it a crime to carry, store, keep, manufacture, sell, or otherwise possess an “assault weapon” within the city. The ordinance defines “assault weapon” to include semiautomatic pistols and centerfire rifles with magazines holding more than fifteen rounds and semiautomatic shotguns with folding stocks or magazines holding more than six rounds, which the complaint alleges effectively bans AR-15-style rifles with standard-capacity magazines. The United States alleges that AR-15-style rifles are arms in common use — tens of millions are owned for lawful purposes including target shooting, home defense, and hunting — so the ordinance is presumptively unconstitutional under the first step of Bruen and Denver cannot justify it by reference to historical tradition. The complaint further alleges that Denver police officers are under a duty to, and routinely do, enforce the ordinance, constituting a pattern or practice of depriving persons of their Second Amendment rights. The United States seeks declaratory and injunctive relief barring Denver law enforcement from enforcing the ordinance’s ban on possession of AR-15-style rifles with standard-capacity magazines.",
+      "This consolidated action combines two pattern-or-practice suits brought by the United States under 34 U.S.C. § 12601 of the Violent Crime Control and Law Enforcement Act. The Denver complaint challenges Denver Municipal Code § 38-121(c), which makes it a crime to carry, store, keep, manufacture, sell, or otherwise possess an “assault weapon” — a definition that reaches semiautomatic rifles with magazines holding more than fifteen rounds and which the United States alleges effectively bans AR-15-style rifles with standard-capacity magazines. The Colorado complaint challenges the state magazine ban, C.R.S. § 18-12-302, which makes it a crime to sell, transfer, or possess a magazine with a capacity of more than fifteen rounds, which the United States alleges are in fact the standard-capacity magazines for common firearms such as the AR-15. The United States alleges that both laws target arms in common use and are therefore presumptively unconstitutional under Bruen, and that Denver police officers, the Colorado State Patrol, and the Colorado Bureau of Investigation routinely enforce them, constituting a pattern or practice of depriving persons of their Second Amendment rights. The United States seeks declaratory and injunctive relief under 34 U.S.C. § 12601(b) to end the pattern or practice.",
     timeline: [
-      { date: "2026-05-05", label: "Complaint filed (1:26-cv-01929)" },
+      { date: "2026-05-05", label: "USA v. Denver complaint filed (1:26-cv-01929)" },
+      { date: "2026-05-06", label: "USA v. Colorado complaint filed (1:26-cv-01950)" },
+      {
+        date: "2026-10-23",
+        label: "Order to show cause re: consolidation (Judge S. Kato Crews)",
+      },
       {
         date: "2026-10-30",
-        label: "Consolidated with USA v. Colorado (1:26-cv-01950); this case is the lead case",
+        label: "Consolidated into 1:26-cv-01929 (lead case); all future filings made there",
       },
     ],
     sources: [
       {
-        label: "CourtListener docket",
+        label: "CourtListener docket (lead case)",
         url: "https://www.courtlistener.com/docket/73295484/united-states-v-city-and-county-of-denver-colorado/",
       },
       {
-        label: "DOJ press release",
-        url: "https://www.justice.gov/opa/pr/justice-department-sues-city-denver-unconstitutional-weapons-bans",
-      },
-      { label: "Complaint (PDF)", url: "https://www.justice.gov/crt/media/1439466/dl" },
-    ],
-  },
-  {
-    slug: "doj-v-colorado",
-    title: "DOJ v. Colorado",
-    court: "U.S. District Court for the District of Colorado",
-    docket: "1:26-cv-01950",
-    filed: "May 6, 2026",
-    docket_url:
-      "https://www.courtlistener.com/docket/73301783/united-states-v-state-of-colorado/",
-    parties:
-      "Plaintiff: United States of America. Defendants: State of Colorado; Colorado Department of Public Safety.",
-    status: "active",
-    summary:
-      "The complaint, filed by the United States under the pattern-or-practice provision of the Violent Crime Control and Law Enforcement Act (34 U.S.C. § 12601), challenges Colorado’s magazine ban, C.R.S. § 18-12-302, which makes it a crime to sell, transfer, or possess a “large-capacity magazine” — defined in C.R.S. § 18-12-301(2) as a magazine with a capacity of more than fifteen rounds. The complaint alleges that magazines holding more than fifteen rounds are in fact the standard capacity for many popular firearms, including the AR-15, the most popular rifle in America, and that law-abiding Americans own and use hundreds of millions of them for lawful purposes. Because the ban targets arms in common use, the United States contends the statute is presumptively unconstitutional under Bruen and the State cannot point to any historical tradition of regulating magazine capacity to justify it. The complaint alleges that the Colorado State Patrol and the Colorado Bureau of Investigation enforce the ban, constituting a pattern or practice of law enforcement conduct that deprives Coloradans of their Second Amendment rights. The United States seeks declaratory and injunctive relief under 34 U.S.C. § 12601(b) to eliminate the pattern or practice.",
-    timeline: [
-      { date: "2026-05-06", label: "Complaint filed (1:26-cv-01950)" },
-      {
-        date: "2026-10-30",
-        label: "Consolidated into USA v. Denver (1:26-cv-01929), the lead case",
-      },
-    ],
-    sources: [
-      {
-        label: "CourtListener docket",
+        label: "CourtListener docket (USA v. Colorado)",
         url: "https://www.courtlistener.com/docket/73301783/united-states-v-state-of-colorado/",
       },
       {
-        label: "DOJ press release",
+        label: "DOJ press release (Denver)",
+        url: "https://www.justice.gov/opa/pr/justice-department-sues-city-denver-unconstitutional-weapons-bans",
+      },
+      {
+        label: "Denver complaint (PDF)",
+        url: "https://www.justice.gov/crt/media/1439466/dl",
+      },
+      {
+        label: "DOJ press release (Colorado)",
         url: "https://www.justice.gov/opa/pr/justice-department-sues-state-colorado-unconstitutional-weapons-ban",
       },
-      { label: "Complaint (PDF)", url: "https://www.justice.gov/crt/media/1439591/dl" },
+      {
+        label: "Colorado complaint (PDF)",
+        url: "https://www.justice.gov/crt/media/1439591/dl",
+      },
     ],
   },
 ];

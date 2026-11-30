@@ -56,6 +56,11 @@ export default async function LitigationPage() {
             {c.parties ? (
               <p className="mt-2 max-w-3xl text-sm text-muted">{c.parties}</p>
             ) : null}
+            {c.note ? (
+              <p className="mt-2 max-w-3xl border-l-2 border-amber/40 pl-3 text-sm text-muted">
+                {c.note}
+              </p>
+            ) : null}
             <p className="mt-3 max-w-3xl text-muted">{c.summary}</p>
             <Link
               href={`/litigation/${c.slug}`}
