@@ -33,7 +33,7 @@ Contact data as of 2026-10-28 — verify before relying on it.
 ### National Rifle Association (NRA)
 - URL: https://home.nra.org/
 - Description: The National Rifle Association is the largest gun-rights organization in the United States, with a membership that spans the country. It specializes in firearms education, competitive shooting programs, legislative advocacy, and legal defense of Second Amendment rights.
-- CO contact: [NO COLORADO CONTACT]
+- CO contact: Clay Kimberling — (703) 943-6566
 
 ### Rocky Mountain Gun Owners (RMGO)
 - URL: https://www.rmgo.org/

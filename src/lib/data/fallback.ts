@@ -207,8 +207,8 @@ export const FALLBACK_RESOURCES: ResourceLink[] = [
     url: "https://home.nra.org/",
     description:
       "The National Rifle Association is the largest gun-rights organization in the United States, with a membership that spans the country. It specializes in firearms education, competitive shooting programs, legislative advocacy, and legal defense of Second Amendment rights.",
-    note: null,
-    colorado_contact: false,
+    note: "Colorado contact: Clay Kimberling — (703) 943-6566.",
+    colorado_contact: true,
     sort_order: 40,
   },
   {
