@@ -6,21 +6,11 @@ import {
   NATIONAL_CASES,
   STATUS_LEGEND,
   type NationalCase,
-  type NationalCaseStatus,
 } from "@/lib/data/national-cases";
+import { STATUS_STYLES, statusColorClass } from "@/lib/ui/status-color";
 
 export const metadata: Metadata = {
   title: "Litigation Tracker",
-};
-
-/** Status word colors (national section badge + legend). Gold (amber-600) over yellow for WRIT GRANTED: readable on a white background. */
-const STATUS_STYLES: Record<NationalCaseStatus, string> = {
-  DECIDED: "text-blue-600",
-  ACTIVE: "text-green-600",
-  "WRIT GRANTED": "text-amber-600",
-  "WRIT DENIED": "text-red-600",
-  "SCHEDULED FOR CONFERENCE": "text-orange-600",
-  "SCHEDULED FOR ARGUMENT": "text-purple-600",
 };
 
 function NationalCaseItem({ c }: { c: NationalCase }) {
@@ -109,7 +99,9 @@ export default async function LitigationPage() {
                     </Link>
                   )}
                 </h2>
-                <span className="text-xs uppercase tracking-wider text-muted">
+                <span
+                  className={`text-xs font-bold uppercase tracking-wider ${statusColorClass(c.status)}`}
+                >
                   {c.status}
                 </span>
               </div>

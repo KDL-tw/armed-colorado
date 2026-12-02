@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLitigationCase } from "@/lib/data/queries";
+import { statusColorClass } from "@/lib/ui/status-color";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -21,7 +22,9 @@ export default async function LitigationDetailPage({ params }: Props) {
       <Link href="/litigation" className="text-sm text-amber hover:underline">
         ← Litigation Tracker
       </Link>
-      <p className="mt-6 text-xs uppercase tracking-widest text-muted">
+      <p
+        className={`mt-6 text-xs font-bold uppercase tracking-widest ${statusColorClass(c.status)}`}
+      >
         {c.status}
       </p>
       <h1 className="mt-3 font-display text-4xl text-navy md:text-5xl">{c.title}</h1>
