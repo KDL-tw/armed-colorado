@@ -255,7 +255,7 @@ export default async function BillwatchPage() {
 
       {/* Legend */}
       <section className="mt-14 border-t border-navy/10 pt-8">
-        <h2 className="font-display text-3xl text-navy mb-4">Legend</h2>
+        <h2 className="font-display text-2xl text-navy mb-4">Legend</h2>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-1">
           <div>
             <h3 className="text-sm font-semibold text-navy mb-2">
