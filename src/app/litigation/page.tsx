@@ -6,10 +6,21 @@ import {
   NATIONAL_CASES,
   STATUS_LEGEND,
   type NationalCase,
+  type NationalCaseStatus,
 } from "@/lib/data/national-cases";
 
 export const metadata: Metadata = {
   title: "Litigation Tracker",
+};
+
+/** Status word colors (national section badge + legend). Gold (amber-600) over yellow for WRIT GRANTED: readable on a white background. */
+const STATUS_STYLES: Record<NationalCaseStatus, string> = {
+  DECIDED: "text-blue-600",
+  ACTIVE: "text-green-600",
+  "WRIT GRANTED": "text-amber-600",
+  "WRIT DENIED": "text-red-600",
+  "SCHEDULED FOR CONFERENCE": "text-orange-600",
+  "SCHEDULED FOR ARGUMENT": "text-purple-600",
 };
 
 function NationalCaseItem({ c }: { c: NationalCase }) {
@@ -27,16 +38,18 @@ function NationalCaseItem({ c }: { c: NationalCase }) {
             {c.title}
           </a>
         </h3>
-        <span className="text-xs uppercase tracking-wider text-muted">
+        <span
+          className={`text-xs font-bold uppercase tracking-wider ${STATUS_STYLES[c.status]}`}
+        >
           {c.status}
         </span>
       </div>
       <p className="mt-1 text-sm text-muted">{c.caseNumber}</p>
-      {/* Filed date and opinion date on ONE line, several spaces apart */}
+      {/* Filed date and decided date on ONE line, several spaces apart */}
       <p className="mt-1 flex flex-wrap gap-x-10 text-sm text-muted">
         <span>Filed {c.filed ?? "—"}</span>
         {c.decided ? (
-          <span>Opinion {c.decided}</span>
+          <span>Decided {c.decided}</span>
         ) : c.argumentDate ? (
           <span>Oral argument {c.argumentDate}</span>
         ) : null}
@@ -48,6 +61,8 @@ function NationalCaseItem({ c }: { c: NationalCase }) {
       ) : null}
       <p className="mt-2 max-w-3xl text-sm text-muted">{c.petitioners}</p>
       <p className="max-w-3xl text-sm text-muted">{c.respondents}</p>
+      {/* The question the case presents */}
+      <p className="mt-2 max-w-3xl text-sm italic text-muted">{c.question}</p>
       <p className="mt-3 max-w-3xl text-muted">{c.summary}</p>
     </li>
   );
@@ -68,7 +83,7 @@ export default async function LitigationPage() {
       </p>
 
       <section className="mt-12">
-        <h2 className="font-display text-3xl text-navy">
+        <h2 className="font-display text-[33px] text-navy">
           Current Colorado Litigation
         </h2>
         <ul className="mt-6 space-y-6">
@@ -137,7 +152,7 @@ export default async function LitigationPage() {
       </section>
 
       <section className="mt-16">
-        <h2 className="font-display text-3xl text-navy">
+        <h2 className="font-display text-[33px] text-navy">
           National Landmark 2A Cases
         </h2>
         <p className="mt-2 max-w-2xl text-sm text-muted">
@@ -155,13 +170,18 @@ export default async function LitigationPage() {
       {/* Legend at the bottom of the page */}
       <section className="mt-16">
         <h2 className="font-display text-2xl text-navy">Status legend</h2>
-        <dl className="mt-4 max-w-3xl space-y-3">
+        <dl className="mt-4 max-w-3xl">
           {STATUS_LEGEND.map((s) => (
-            <div key={s.status} className="flex flex-wrap gap-x-6 text-sm">
-              <dt className="w-56 shrink-0 uppercase tracking-wider text-oxblood">
+            <div
+              key={s.status}
+              className="grid grid-cols-1 gap-x-6 gap-y-1 border-t border-navy/10 py-3 first:border-t-0 sm:grid-cols-[max-content_1fr]"
+            >
+              <dt
+                className={`whitespace-nowrap text-sm font-bold uppercase tracking-wider ${STATUS_STYLES[s.status]}`}
+              >
                 {s.status}
               </dt>
-              <dd className="text-muted">{s.description}</dd>
+              <dd className="text-sm text-muted">{s.description}</dd>
             </div>
           ))}
         </dl>
