@@ -2,7 +2,7 @@
 
 ## AGRICULTURE & NATURAL RESOURCES COMMITTEE
 
-**Email List:** dylan.roberts.senate@coleg.gov, jessie.danielson.senate@coleg.gov, marc.catlin.senate@coleg.gov, nick.hinrichsen.senate@coleg.gov, cathy.kipp.senate@coleg.gov, byron.pelton.senate@coleg.gov, rod.pelton.senate@coleg.gov
+**Email List:** dylan.roberts.senate@coleg.gov, jessie.danielson.senate@coleg.gov, marc.catlin.senate@coleg.gov, nick.hinrichsen.senate@coleg.gov, cathy.kipp.senate@coleg.gov, senatorbpelton@gmail.com, rod.pelton.senate@coleg.gov
 
 **Committee Members:**
 
@@ -32,7 +32,7 @@ Phone: 303-866-4841
 
 
 Name: Byron Pelton
-Email: byron.pelton.senate@coleg.gov
+Email: senatorbpelton@gmail.com
 Phone: 303-866-6360
 
 
@@ -45,7 +45,7 @@ Phone: 303-866-4884
 
 ## APPROPRIATIONS COMMITTEE
 
-**Email List:** judy.amabile.senate@coleg.gov, jeff.bridges.senate@coleg.gov, julie.gonzales.senate@coleg.gov, barbara.kirkmeyer.senate@coleg.gov, chris.kolker.senate@coleg.gov, larry.liston.senate@coleg.gov, byron.pelton.senate@coleg.gov
+**Email List:** judy.amabile.senate@coleg.gov, jeff.bridges.senate@coleg.gov, julie.gonzales.senate@coleg.gov, barbara.kirkmeyer.senate@coleg.gov, chris.kolker.senate@coleg.gov, larry.liston.senate@coleg.gov, senatorbpelton@gmail.com
 
 **Committee Members:**
 
@@ -80,7 +80,7 @@ Phone: 303-866-2737
 
 
 Name: Byron Pelton
-Email: byron.pelton.senate@coleg.gov
+Email: senatorbpelton@gmail.com
 Phone: 303-866-6360
 
 
@@ -379,7 +379,7 @@ Phone: 303-866-4835
 
 ## TRANSPORTATION & ENERGY COMMITTEE
 
-**Email List:** lisa.cutter.senate@coleg.gov, matt.ball.senate@coleg.gov, mark.baisley@senate.co.com, marc.catlin.senate@coleg.gov, tony.exum.senate@coleg.gov, william.lindstedt.senate@coleg.gov, kyle.mullica.senate@coleg.gov, byron.pelton.senate@coleg.gov, tom.sullivan.senate@coleg.gov
+**Email List:** lisa.cutter.senate@coleg.gov, matt.ball.senate@coleg.gov, mark.baisley@senate.co.com, marc.catlin.senate@coleg.gov, tony.exum.senate@coleg.gov, william.lindstedt.senate@coleg.gov, kyle.mullica.senate@coleg.gov, senatorbpelton@gmail.com, tom.sullivan.senate@coleg.gov
 
 **Committee Members:**
 
@@ -419,7 +419,7 @@ Phone: 303-866-4451
 
 
 Name: Byron Pelton
-Email: byron.pelton.senate@coleg.gov
+Email: senatorbpelton@gmail.com
 Phone: 303-866-6360
 
 
@@ -430,5 +430,5 @@ Phone: 303-866-4873
 
 ---
 
-*Data extracted from https://leg.colorado.gov/committees on 2026-10-28*
+*Data extracted from https://leg.colorado.gov/committees on 2026-12-15*
 *All information is current and from official state legislature website*

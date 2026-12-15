@@ -684,4 +684,4 @@ Phone: 303-866-2947
 
 ---
 
-*Regenerated from https://leg.colorado.gov/committees on 2026-10-28*
+*Regenerated from https://leg.colorado.gov/committees on 2026-12-15*

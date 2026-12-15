@@ -1,6 +1,6 @@
 {
   "session": "2026A",
-  "fetchedAt": "2026-10-28T22:18:54.148Z",
+  "fetchedAt": "2026-12-15T13:32:46.719Z",
   "committees": [
     {
       "chamber": "house",
@@ -1365,7 +1365,7 @@
           "title": "Senator",
           "role": null,
           "district": "SD-1",
-          "email": "byron.pelton.senate@coleg.gov",
+          "email": "senatorbpelton@gmail.com",
           "phone": "303-866-6360",
           "photo": true
         },
@@ -1454,7 +1454,7 @@
           "title": "Senator",
           "role": null,
           "district": "SD-1",
-          "email": "byron.pelton.senate@coleg.gov",
+          "email": "senatorbpelton@gmail.com",
           "phone": "303-866-6360",
           "photo": true
         }
@@ -1998,7 +1998,7 @@
       "slug": "TransportationEnergy",
       "name": "Transportation & Energy",
       "url": "https://leg.colorado.gov/committees/2026A/senate/TransportationEnergy",
-      "description": "The Senate Transportation & Energy Committee considers matters concerning motor vehicle law, traffic regulation, transportation funding, public infrastructure, other subject areas related to the state transportation system, and energy development and regulation. In addition, the committee has legislative oversight responsibility for the Department of Transportation, the Colorado Energy Office, the Public Utilities Commission, and the Colorado Oil and Gas Conservation Commission.",
+      "description": "The Senate Transportation & Energy Committee considers matters concerning motor vehicle law, traffic regulation, transportation funding, public infrastructure, other subject areas related to the state transportation system, and energy development and regulation. In addition, the committee has legislative oversight responsibility for the Department of Transportation, the Colorado Energy Office, the Public Utilities Commission, and the Colorado Energy and Carbon Management Commission .",
       "members": [
         {
           "slug": "lisa-cutter",
@@ -2076,7 +2076,7 @@
           "title": "Senator",
           "role": null,
           "district": "SD-1",
-          "email": "byron.pelton.senate@coleg.gov",
+          "email": "senatorbpelton@gmail.com",
           "phone": "303-866-6360",
           "photo": true
         },
@@ -2092,5 +2092,7 @@
         }
       ]
     }
-  ]
+  ],
+  "changed": true,
+  "updatedAt": "2026-12-15T13:32:46.719Z"
 }
