@@ -112,6 +112,53 @@ export const FALLBACK_CASES: LitigationCase[] = [
     ],
   },
   {
+    slug: "langston-v-humphreys",
+    title: "Langston v. Humphreys",
+    court: "District Court, Denver County, Colorado",
+    docket: "2025CV31185",
+    filed: "March 31, 2025",
+    docket_url: "https://www.coloradojudicial.gov/dockets",
+    plaintiffs:
+      "Plaintiffs: Zachary Langston, Magnum Shooting Center of Colorado Springs, LLC, Colorado State Shooting Association, Firearms Policy Coalition, Inc., Second Amendment Foundation, and National Rifle Association of America",
+    defendants:
+      "Defendants: Heidi Humphreys, in her official capacity as Executive Director of the Department of Revenue, and Michael J. Allen, in his official capacity as District Attorney of the County of El Paso",
+    status: "active",
+    summary:
+      "The complaint challenges Proposition KK, enacted as C.R.S. §§ 39-37-101 et seq., which levies a 6.5% excise tax on the retail sale of “any firearm, firearm precursor part, or ammunition” on and after April 1, 2025. Plaintiffs allege the tax infringes the Second Amendment because it implicates conduct protected by the Amendment's plain text, namely acquiring firearms and ammunition, by adding to the cost of acquiring them, and because the government cannot point to widespread, relevantly similar Founding-era analogues to justify it under Bruen. They further allege the tax unconstitutionally singles out the exercise of a constitutional right for special taxation, citing Supreme Court precedents holding that the exercise of fundamental rights cannot be targeted this way. Lead plaintiff Zachary Langston, an El Paso County resident, alleges he has decided to defer purchasing a roughly $4,000 rifle because the tax will inflate its cost, while plaintiff Magnum Shooting Center, a licensed Colorado Springs dealer, alleges it must register with the Department of Revenue, keep itemized invoices of every sale, and faces petty-offense prosecution for noncompliance. Plaintiffs seek a declaratory judgment that the tax violates the Second Amendment and a permanent injunction against enforcement of C.R.S. § 39-37-104 and the associated collection, record-keeping, inspection, and penalty provisions.",
+    timeline: [
+      { date: "2025-03-31", label: "Complaint filed (2025CV31185)" },
+      { date: "2025-05-20", label: "Department of Revenue answers the complaint" },
+      { date: "2025-05-30", label: "Defendant Allen moves to dismiss" },
+      {
+        date: "2026-07-27",
+        label: "Motion to dismiss denied (Judge Andrew Patrick McCallin)",
+      },
+      { date: "2026-08-17", label: "Defendant Allen answers the complaint" },
+    ],
+    sources: [
+      {
+        label: "FPC case page",
+        url: "https://www.firearmspolicy.org/langston",
+      },
+      {
+        label: "SAF case page",
+        url: "https://saf.org/cases/langston-v-humphreys/",
+      },
+      {
+        label: "Complaint (PDF)",
+        url: "https://assets.nationbuilder.com/firearmspolicycoalition/pages/10736/attachments/original/1743538761/2025.03.31_Complaint.pdf?1743538761",
+      },
+      {
+        label: "Order denying motion to dismiss (PDF)",
+        url: "https://assets.nationbuilder.com/firearmspolicycoalition/pages/10736/attachments/original/1785195960/2026.07.27_ORDER_Denying_Allen_MTD.pdf?1785195960",
+      },
+      {
+        label: "Colorado Judicial Branch docket search",
+        url: "https://www.coloradojudicial.gov/dockets",
+      },
+    ],
+  },
+  {
     slug: "del-toro-v-polis",
     title: "Del Toro v. Polis",
     court: "U.S. District Court for the District of Colorado",
