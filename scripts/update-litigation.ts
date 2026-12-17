@@ -42,8 +42,9 @@
  * case for this run and retries next run. NO cloud LLM calls — this is why the
  * job runs on this box, not CI.
  *
- * Self-contained: no imports from src/ (node:fs, node:path, node:child_process,
- * global fetch only). Run from the repo root.
+ * Self-contained: no imports from src/ — only node built-ins (fs, path,
+ * child_process), global fetch, and the local scripts/lib/vllm-lane.ts lane
+ * client. Run from the repo root.
  *
  * Usage: npx tsx scripts/update-litigation.ts [--dry-run]
  *   --dry-run  print detections without writing or committing.
@@ -54,6 +55,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { execFileSync } from 'child_process';
+import { llmChat, shutdownVllm } from './lib/vllm-lane';
 
 // --- config -----------------------------------------------------------------
 const UA =
@@ -67,22 +69,6 @@ const CL_SEARCH =
 const CO_COURTS = new Set(['cod', 'ca10']);
 /** Discovery recency guard: only flag dockets filed on/after this date. */
 const DISCOVERY_MIN_FILED = '2022-01-01';
-// --- LLM backend: local vLLM qwen4 lane (NOT ollama) ------------------------
-// qwen3:8b on CPU runs <1 tok/s (>360s for a 400-token draft) and the only way
-// to speed it up is un-isolating CPUs 32-127, which are load-bearing for the
-// GPU/vLLM lane (isolcpus=32-127). The vLLM qwen4 lane answers in ~1s and is
-// local (satisfies the local-first mandate). Using it is a read-only API call
-// against an existing service — no GPU/kernel/podman config is changed.
-const VLLM_URL = 'http://localhost:8065/v1/chat/completions';
-const VLLM_HEALTH_URL = 'http://localhost:8065/v1/models';
-const VLLM_MODEL = 'qwen4-35b-a3b-fp8';
-const VLLM_CONTAINER = 'qwen4-35b-a3b-fp8';
-const VLLM_DIR = '/home/noether/vllm-podman';
-// Generous ceiling; the lane answers in ~1s. A genuine hang still skips + retries.
-const LLM_TIMEOUT_MS = 360_000;
-// Cold-start budget: model load + GPU init + flashinfer autotune can take minutes.
-const VLLM_START_TIMEOUT_MS = 600_000;
-const VLLM_POLL_INTERVAL_MS = 5_000;
 const AUTO_NOTE = 'AUTO-ADDED by update-litigation.ts — verify parties/dates before relying on this entry.';
 
 /** 2A case-name filter for the SCOTUS Granted & Noted List (case names are CAPS). */
@@ -355,118 +341,6 @@ function titleCase(s: string): string {
 function timelineLabel(text: string): string {
   const t = text.replace(/\s+/g, ' ').trim();
   return t.length > 160 ? `${t.slice(0, 157)}...` : t;
-}
-
-// --- local vLLM qwen4 lane --------------------------------------------------
-// Lifecycle per the owner's design (2026-12-17): if the lane is already up
-// (almost certainly a Hermes profile is using it) use it and NEVER stop it; if
-// it is down, start it, do the work, then stop it. We only ever stop a
-// container we started ourselves.
-let vllmStartedByUs = false;
-
-/** True when the OpenAI-compatible endpoint answers (model loaded + ready). */
-async function vllmHealthy(): Promise<boolean> {
-  try {
-    const res = await fetch(VLLM_HEALTH_URL, { signal: AbortSignal.timeout(5_000) });
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
-
-/** True when the podman container is in the running state. */
-function vllmContainerRunning(): boolean {
-  try {
-    const out = execFileSync('podman', ['inspect', '-f', '{{.State.Running}}', VLLM_CONTAINER], {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    }).trim();
-    return out === 'true';
-  } catch {
-    return false;
-  }
-}
-
-/** Poll the health endpoint until ready or the budget expires. */
-async function waitForVllmHealthy(budgetMs: number): Promise<boolean> {
-  const deadline = Date.now() + budgetMs;
-  while (Date.now() < deadline) {
-    if (await vllmHealthy()) return true;
-    await new Promise((r) => setTimeout(r, VLLM_POLL_INTERVAL_MS));
-  }
-  return vllmHealthy();
-}
-
-/**
- * Ensure the lane can serve a request. Returns true when ready.
- * - Already healthy → ready (pre-existing; we will not stop it).
- * - Container up but model still loading → wait it out (not ours to stop).
- * - Container down → start it via the owner's `make up`, wait, and mark that WE
- *   started it so shutdownLane() stops it afterwards.
- */
-async function ensureVllmUp(): Promise<boolean> {
-  if (await vllmHealthy()) return true;
-  if (vllmContainerRunning()) {
-    console.log('[litigation] vLLM container up, model loading — waiting for health');
-    return waitForVllmHealthy(VLLM_START_TIMEOUT_MS);
-  }
-  console.log(`[litigation] vLLM lane down — starting ${VLLM_CONTAINER} via make up`);
-  try {
-    execFileSync('make', ['up', `SVC=${VLLM_CONTAINER}`], {
-      cwd: VLLM_DIR,
-      stdio: ['ignore', 'pipe', 'pipe'],
-      timeout: 120_000,
-    });
-  } catch (err) {
-    console.warn(`[litigation] make up failed: ${err instanceof Error ? err.message : String(err)}`);
-    return false;
-  }
-  vllmStartedByUs = true;
-  return waitForVllmHealthy(VLLM_START_TIMEOUT_MS);
-}
-
-/** Stop the lane ONLY if this run started it. Never touches a pre-existing lane. */
-function shutdownVllm(): void {
-  if (!vllmStartedByUs) return;
-  console.log('[litigation] stopping vLLM lane (we started it this run)');
-  try {
-    execFileSync('podman', ['stop', VLLM_CONTAINER], { stdio: ['ignore', 'pipe', 'ignore'], timeout: 120_000 });
-  } catch (err) {
-    console.warn(`[litigation] podman stop failed: ${err instanceof Error ? err.message : String(err)}`);
-  }
-  vllmStartedByUs = false;
-}
-
-/** One chat completion against the local vLLM lane. Returns text or null. */
-async function llmChat(prompt: string, maxTokens = 400): Promise<string | null> {
-  if (!(await ensureVllmUp())) {
-    console.warn('[litigation] vLLM lane unavailable — skipped (retry next run)');
-    return null;
-  }
-  try {
-    const res = await fetch(VLLM_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: VLLM_MODEL,
-        messages: [{ role: 'user', content: prompt }],
-        stream: false,
-        max_tokens: maxTokens,
-        temperature: 0.3,
-      }),
-      signal: AbortSignal.timeout(LLM_TIMEOUT_MS),
-    });
-    if (!res.ok) {
-      console.warn(`[litigation] vLLM HTTP ${res.status} — skipped (retry next run)`);
-      return null;
-    }
-    const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-    return (data.choices?.[0]?.message?.content || '').trim() || null;
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    console.warn(`[litigation] vLLM FAILED (${msg}) — skipped, will retry next run`);
-    return null;
-  }
 }
 
 /** Extract a JSON object from an LLM reply (strips markdown fences). */
