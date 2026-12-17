@@ -16,9 +16,10 @@ export const metadata: Metadata = {
 function NationalCaseItem({ c }: { c: NationalCase }) {
   return (
     <li className="border-t border-navy/10 pt-6">
-      {/* Title (→ official opinion) left, status badge far right — same pattern as the Colorado list */}
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="font-display text-3xl text-navy">
+      {/* Title (→ official opinion) left, status badge far right — same pattern as the Colorado list.
+          No flex-wrap: a long title must shrink+wrap (min-w-0) rather than push the badge to line 2. */}
+      <div className="flex items-baseline justify-between gap-2">
+        <h3 className="min-w-0 font-display text-3xl text-navy">
           <a
             href={c.opinionUrl}
             target="_blank"
@@ -80,8 +81,8 @@ export default async function LitigationPage() {
         <ul className="mt-6 space-y-6">
           {cases.map((c) => (
             <li key={c.slug} className="border-t border-navy/10 pt-6">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="font-display text-3xl text-navy">
+              <div className="flex items-baseline justify-between gap-2">
+                <h2 className="min-w-0 font-display text-3xl text-navy">
                   {c.docket_url ? (
                     <a
                       href={c.docket_url}
