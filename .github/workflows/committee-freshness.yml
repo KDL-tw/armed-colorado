@@ -1,0 +1,83 @@
+name: Committee rosters freshness
+
+on:
+  schedule:
+    # Daily 13:00 UTC = 6:00 AM MST. GitHub cron has no year field, so this
+    # fires year-round; the session-window gate below skips every run outside
+    # 09 Jan – 12 May 2027 (the 2027 CO GA session).
+    - cron: "0 13 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # commit + push roster changes
+    steps:
+      # Session-window gate: the 2027 CO GA session runs 09 Jan – 12 May 2027.
+      # Outside that window the job is a clean no-op (exit 0, nothing fetched,
+      # nothing committed) — the cron still fires daily but does no work.
+      - name: Session window gate
+        id: gate
+        run: |
+          D=$(date -u +%Y-%m-%d)
+          if [[ "$D" < "2027-01-09" || "$D" > "2027-05-12" ]]; then
+            echo "in_window=false" >> "$GITHUB_OUTPUT"
+            echo "Outside session window ($D not in 2027-01-09..2027-05-12) — skipping."
+          else
+            echo "in_window=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.in_window == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.in_window == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.gate.outputs.in_window == 'true'
+        run: npm ci
+
+      # fetch-committees.ts pulls committee name/chamber/description + member
+      # (name/role/email) from leg.colorado.gov, compares against the committed
+      # catalog, and writes ONLY when content changed (no-op discipline). It
+      # exits 1 when photos are missing but files were still written — the
+      # local loop treated that as "still commit", so the exit code is not
+      # allowed to abort the job here; validate-committees is the real gate.
+      - name: Fetch committee rosters
+        if: steps.gate.outputs.in_window == 'true'
+        run: |
+          npm run fetch-committees || {
+            rc=$?
+            echo "fetch-committees exited $rc — checking whether files changed anyway (photos-missing case)."
+            if [ -z "$(git status --porcelain data/committee-catalog.json data/committee-data data/committee-photos)" ]; then
+              echo "No files written — treating as a hard fetch/field error."
+              exit "$rc"
+            fi
+            echo "Files changed despite non-zero exit — continuing to validate + commit."
+          }
+
+      - name: Validate
+        if: steps.gate.outputs.in_window == 'true'
+        run: npm run validate-committees
+
+      - name: Commit + push on change
+        if: steps.gate.outputs.in_window == 'true'
+        run: |
+          PATHS="data/committee-catalog.json data/committee-data data/committee-photos"
+          if [ -z "$(git status --porcelain $PATHS)" ]; then
+            echo "No content changes — nothing to commit (clean no-op run)."
+            exit 0
+          fi
+          git config user.name "committee-freshness-bot"
+          git config user.email "committee-freshness-bot@users.noreply.github.com"
+          git add $PATHS
+          git commit -m "data(committees): refresh committee rosters (session freshness job)
+
+          Automated daily refresh during the 2027 CO GA session
+          (scripts/fetch-committees.ts + validate-committees.ts).
+          Committed only when roster content actually changed."
+          git push origin main

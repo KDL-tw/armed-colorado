@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Armed Colorado data-freshness loop — one source per invocation.
 #
-# usage: scripts/freshness-loop.sh <chp|committees>
+# usage: scripts/freshness-loop.sh <chp>
 #
 # Implements the standing data loop (user requirement 2026-11-18):
 #   auto-detect  → the fetch/verify scripts compare the live source against
@@ -31,9 +31,10 @@
 #
 # Cron (noether's crontab):
 #   10 7 * * *   chp         (daily; CBI pages are cheap)
-#   30 6 * * 2   committees  (weekly; ~130 legislator pages, polite sleeps)
 # Districts moved to GitHub (.github/workflows/district-maps.yml, quarterly) —
 # no local case; GitHub is the sole district updater.
+# Committees moved to GitHub (.github/workflows/committee-freshness.yml, daily
+# during the 2027 session) — no local case; GitHub is the sole committee updater.
 # The SSF list runs its own loop: scripts/check-sb25-ssf.ts via the existing
 # daily hermes cron (sb25-ssf-updater) — same discipline, pre-dating this.
 # The gun-bill catalog is intentionally NOT looped: session activity would
@@ -42,7 +43,7 @@ set -uo pipefail
 
 REPO=/home/noether/renhorne/armed-colorado
 LOG="$REPO/.cache/freshness-loop.log"
-SOURCE="${1:?usage: freshness-loop.sh <chp|committees>}"
+SOURCE="${1:?usage: freshness-loop.sh <chp>}"
 SKIP_FLAG="$REPO/.cache/skip-notified-$SOURCE"
 cd "$REPO" || exit 1
 mkdir -p .cache
@@ -88,7 +89,6 @@ fi
 # --- guard 2: uncommitted local edits under this source's data paths --------
 case "$SOURCE" in
   chp)        DATA_PATHS="data/chp" ;;
-  committees) DATA_PATHS="data/committee-catalog.json data/committee-data data/committee-photos" ;;
 esac
 if [ -n "$(git status --porcelain $DATA_PATHS)" ]; then
   log "SKIP: uncommitted local edits under $DATA_PATHS"
@@ -108,12 +108,6 @@ case "$SOURCE" in
     npm run fetch-chp-reciprocity >> "$LOG" 2>&1
     npm run fetch-chp-sheriffs >> "$LOG" 2>&1
     ;;
-  committees)
-    # exit 1 with files written = photos missing (page degrades to
-    # placeholders; self-heals next run via photo-flag diff) → still commit.
-    # exit 1 with a clean tree = missing fields → nothing to do.
-    npm run fetch-committees >> "$LOG" 2>&1
-    ;;
 esac
 
 # --- commit any content changes (validators gate every commit) ---------------
@@ -129,7 +123,6 @@ case "$SOURCE" in
     npm run validate-chp-reciprocity >> "$LOG" 2>&1 || VRC=1
     npm run validate-chp-sheriffs >> "$LOG" 2>&1 || VRC=1
     ;;
-  committees) npm run validate-committees >> "$LOG" 2>&1 || VRC=1 ;;
 esac
 
 if [ "$VRC" -ne 0 ]; then
@@ -144,7 +137,6 @@ fi
 
 case "$SOURCE" in
   chp)        DESC="concealed-carry data" ;;
-  committees) DESC="committee rosters" ;;
 esac
 git add $DATA_PATHS
 git commit -q -m "data($SOURCE): refresh $DESC (freshness loop)" >> "$LOG" 2>&1 \
