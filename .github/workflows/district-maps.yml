@@ -2,9 +2,13 @@ name: District maps update
 
 on:
   schedule:
-    # Mondays 06:00 Mountain (12:00 UTC; DST-safe enough — a 1-hour drift is
-    # fine for a weekly job).
-    - cron: "0 12 * * 1"
+    # Quarterly: 1st of Jan/Apr/Jul/Oct at 12:00 UTC. District geometry is
+    # stable (2021 plan, in effect since 2022), so quarterly is already more
+    # frequent than strictly needed. NOTE: GitHub auto-disables scheduled
+    # workflows in public repos after 60 days of no repo activity — the ~92-day
+    # quarterly gap can exceed that; if a run is ever missed, re-enable via
+    # workflow_dispatch or repo settings.
+    - cron: "0 12 1 1,4,7,10 *"
   workflow_dispatch: {}
 
 jobs:

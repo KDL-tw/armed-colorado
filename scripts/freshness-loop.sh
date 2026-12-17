@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Armed Colorado data-freshness loop — one source per invocation.
 #
-# usage: scripts/freshness-loop.sh <chp|districts|committees>
+# usage: scripts/freshness-loop.sh <chp|committees>
 #
 # Implements the standing data loop (user requirement 2026-11-18):
 #   auto-detect  → the fetch/verify scripts compare the live source against
@@ -31,8 +31,9 @@
 #
 # Cron (noether's crontab):
 #   10 7 * * *   chp         (daily; CBI pages are cheap)
-#   30 6 * * 1   districts   (weekly; heavy shapefile re-fetch)
 #   30 6 * * 2   committees  (weekly; ~130 legislator pages, polite sleeps)
+# Districts moved to GitHub (.github/workflows/district-maps.yml, quarterly) —
+# no local case; GitHub is the sole district updater.
 # The SSF list runs its own loop: scripts/check-sb25-ssf.ts via the existing
 # daily hermes cron (sb25-ssf-updater) — same discipline, pre-dating this.
 # The gun-bill catalog is intentionally NOT looped: session activity would
@@ -41,7 +42,7 @@ set -uo pipefail
 
 REPO=/home/noether/renhorne/armed-colorado
 LOG="$REPO/.cache/freshness-loop.log"
-SOURCE="${1:?usage: freshness-loop.sh <chp|districts|committees>}"
+SOURCE="${1:?usage: freshness-loop.sh <chp|committees>}"
 SKIP_FLAG="$REPO/.cache/skip-notified-$SOURCE"
 cd "$REPO" || exit 1
 mkdir -p .cache
@@ -87,7 +88,6 @@ fi
 # --- guard 2: uncommitted local edits under this source's data paths --------
 case "$SOURCE" in
   chp)        DATA_PATHS="data/chp" ;;
-  districts)  DATA_PATHS="data/districts" ;;
   committees) DATA_PATHS="data/committee-catalog.json data/committee-data data/committee-photos" ;;
 esac
 if [ -n "$(git status --porcelain $DATA_PATHS)" ]; then
@@ -107,14 +107,6 @@ case "$SOURCE" in
     fi
     npm run fetch-chp-reciprocity >> "$LOG" 2>&1
     npm run fetch-chp-sheriffs >> "$LOG" 2>&1
-    ;;
-  districts)
-    npm run fetch-districts >> "$LOG" 2>&1
-    RC=$?
-    if [ "$RC" -eq 3 ]; then
-      notify "NEW REDISTRICTING PLAN DETECTED — the official shapefile link changed. A human must verify the plan and update scripts/districts/sources.ts, then re-run: bash scripts/freshness-loop.sh districts. Nothing committed."
-      exit 0
-    fi
     ;;
   committees)
     # exit 1 with files written = photos missing (page degrades to
@@ -137,7 +129,6 @@ case "$SOURCE" in
     npm run validate-chp-reciprocity >> "$LOG" 2>&1 || VRC=1
     npm run validate-chp-sheriffs >> "$LOG" 2>&1 || VRC=1
     ;;
-  districts)  npm run validate-districts  >> "$LOG" 2>&1 || VRC=1 ;;
   committees) npm run validate-committees >> "$LOG" 2>&1 || VRC=1 ;;
 esac
 
@@ -153,7 +144,6 @@ fi
 
 case "$SOURCE" in
   chp)        DESC="concealed-carry data" ;;
-  districts)  DESC="district map data" ;;
   committees) DESC="committee rosters" ;;
 esac
 git add $DATA_PATHS
