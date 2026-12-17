@@ -199,5 +199,30 @@
         "url": "https://www.justice.gov/crt/media/1439591/dl"
       }
     ]
+  },
+  {
+    "slug": "colorado-state-shooting-association-v-polis",
+    "title": "Colorado State Shooting Association v. Polis",
+    "court": "District Court, D. Colorado",
+    "docket": "1:23-cv-01998",
+    "filed": "August 7, 2023",
+    "docket_url": "https://www.courtlistener.com/docket/67689025/colorado-state-shooting-association-v-polis/",
+    "note": "AUTO-ADDED by update-litigation.ts — verify parties/dates before relying on this entry.",
+    "plaintiffs": "Plaintiffs: Colorado State Shooting Association, et al., including Trevor Alley",
+    "defendants": "Defendants: Jared S. Polis",
+    "status": "active",
+    "summary": "The docket reflects the filing of a complaint in Colorado State Shooting Association, et al. v. Jared S. Polis. The named plaintiffs include the Colorado State Shooting Association and others identified as \"et al.,\" with Trevor Alley appearing as a plaintiff party. The sole defendant identified in the docket text is Jared S. Polis. A filing fee of $402 was paid, receipt number ACODC-9235190, and attorney Kristine Lee Brown was added to the record as counsel for plaintiff Trevor Alley. The docket text provided does not describe the underlying conduct, the statutes or ordinances at issue, or the relief sought.",
+    "timeline": [
+      {
+        "date": "2023-08-07",
+        "label": "Complaint filed (1:23-cv-01998)"
+      }
+    ],
+    "sources": [
+      {
+        "label": "CourtListener docket",
+        "url": "https://www.courtlistener.com/docket/67689025/colorado-state-shooting-association-v-polis/"
+      }
+    ]
   }
 ]
