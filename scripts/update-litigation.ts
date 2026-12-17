@@ -101,6 +101,11 @@ interface NationalCase {
   filed: string | null;
   decided: string | null;
   argumentDate?: string;
+  /** ISO date of the latest docket entry this record already reflects. The
+   *  monitoring baseline. Distinct from argumentDate (the SCHEDULED argument
+   *  date), which must not double as the baseline — otherwise an argument held
+   *  on its own scheduled date never registers as a change (Khaya). */
+  lastDocketDate?: string | null;
   opinionUrl: string;
   docketUrl: string;
   petitioners: string;
@@ -261,9 +266,24 @@ function isScotusDecision(text: string): boolean {
   return /delivered the[^|]{0,40}opinion|opinion of the Court|Judgment (REVERSED|AFFIRMED|REMANDED|VACATED|GRANTED)/i.test(text);
 }
 
-/** Decision signal in a CO docket entry (final judgment / case disposed). */
+/** Decision signal in a CO docket entry (final judgment / SJ ruling / case disposed).
+ *  Matches the court's ruling, not a party's motion: "granting/denying summary
+ *  judgment" and "summary judgment granted/denied" are decisions; a bare "motion
+ *  for summary judgment" is a request and must not match. */
 function isCoDecision(text: string): boolean {
-  return /final judgment|judgment (is )?entered|judgment on verdict|case (is )?(dismissed|closed)|dismissed with prejudice|judgment for (plaintiff|defendant)/i.test(text);
+  return /final judgment|judgment (is )?entered|judgment on verdict|case (is )?(dismissed|closed)|dismissed with prejudice|judgment for (plaintiff|defendant)|(granting|denying) summary judgment|summary judgment (is )?(granted|denied)/i.test(text);
+}
+
+/**
+ * Strip the "(Attachments: # 1 ..., # 2 ...)" block from a docket entry.
+ * Attachment DESCRIPTIONS routinely name other cases' orders ("Order Granting
+ * Summary Judgment", "Final Judgment") filed as supplemental authority — e.g.
+ * Garcia doc#95 attaches Ortega v. Lujan Grisham (D.N.M.) judgment text. Those
+ * must not trigger a decision on the host case. Match only the entry's own
+ * action text.
+ */
+function stripAttachments(text: string): string {
+  return text.replace(/\(Attachments?:?[\s\S]*$/i, '').trim();
 }
 
 /** "Dec 4, 2026" / "Sep 04 2026" → "2026-12-04" ISO date, or null. */
@@ -478,8 +498,12 @@ async function monitorCoCases(coCases: CoCase[], dryRun: boolean): Promise<Detec
       continue;
     }
     if (live > baseline) {
-      const decision = isCoDecision(entry.text);
-      const detail = `doc#${entry.docNum} ${entry.date}${decision ? ' [DECISION]' : ''}: ${entry.text.slice(0, 200)}`;
+      // Match the decision signal on the entry's OWN action text only. Attachment
+      // descriptions name other cases' orders filed as supplemental authority and
+      // must not mark the host case decided (Garcia doc#95 → Ortega v. Lujan
+      // Grisham, D.N.M.).
+      const decision = isCoDecision(stripAttachments(entry.text));
+      const detail = `doc#${entry.docNum} ${entry.date}${decision ? ' [DECISION]' : ''}: ${stripAttachments(entry.text).slice(0, 200)}`;
       console.log(`  [CHANGED] ${c.title}: ${detail}`);
       detections.push({ kind: 'co', slug: c.slug, detail });
       if (!dryRun) await applyCoChange(c, entry, decision);
@@ -531,14 +555,17 @@ async function monitorNationalCases(nationalCases: NationalCase[], dryRun: boole
       console.log(`  [could not verify] ${c.title}: no docket entries parsed — page restructured?`);
       continue;
     }
-    const baselineSrc = c.decided || c.argumentDate || null;
+    const baselineSrc = c.lastDocketDate || c.decided || null;
     const baseline = parseBaselineDate(baselineSrc);
     const live = parseDocketDate(entry.date);
-    if (baseline === null || live === null) {
-      console.log(`  [could not verify] ${c.title}: unparseable baseline (${baselineSrc}) or entry date (${entry.date})`);
+    if (live === null) {
+      console.log(`  [could not verify] ${c.title}: unparseable entry date (${entry.date})`);
       continue;
     }
-    if (live > baseline) {
+    // baseline === null means nothing has been recorded as reflected yet (a newly
+    // added case, or one predating the lastDocketDate field) — treat the latest
+    // entry as new so the argument/decision registers, then stamp lastDocketDate.
+    if (baseline === null || live > baseline) {
       const decision = isScotusDecision(entry.text);
       const detail = `${entry.date}${decision ? ' [DECISION]' : ''}: ${entry.text.slice(0, 200)}`;
       console.log(`  [CHANGED] ${c.title}: ${detail}`);
@@ -553,6 +580,7 @@ async function monitorNationalCases(nationalCases: NationalCase[], dryRun: boole
 
 /** Apply a SCOTUS docket change: decision → rewrite summary; else update note/status. */
 async function applyScotusChange(c: NationalCase, entry: { date: string; text: string }, decision: boolean): Promise<void> {
+  const iso = toIsoDate(entry.date) || entry.date;
   if (decision) {
     // Prefer a real opinion PDF; pending cases carry the docket page as opinionUrl.
     let text = entry.text;
@@ -569,10 +597,14 @@ async function applyScotusChange(c: NationalCase, entry: { date: string; text: s
       c.summary = summary;
       c.status = 'DECIDED';
       c.decided = toLongFromDocket(entry.date) || entry.date;
+      c.lastDocketDate = iso;
       console.log(`    → rewrote summary + status=DECIDED for ${c.id}`);
       return;
     }
-    console.warn(`    → decision detected but ollama summary unavailable — noted only (retry next run)`);
+    // Decision detected but ollama unavailable: do NOT advance the baseline, so
+    // the decision summary is retried on the next run.
+    console.warn(`    → decision detected but ollama summary unavailable — will retry next run`);
+    return;
   }
   // Merely argued / routine filing: record in the note, leave the summary intact.
   const stamp = `${entry.date}: ${timelineLabel(entry.text)}`;
@@ -581,6 +613,7 @@ async function applyScotusChange(c: NationalCase, entry: { date: string; text: s
   // after argument, awaiting a decision"). 'ARGUED' is not a NationalCaseStatus
   // and has no STATUS_STYLES entry, so it must not be written.
   if (/^argued/i.test(entry.text)) c.status = 'ACTIVE';
+  c.lastDocketDate = iso;
   console.log(`    → noted docket movement for ${c.id}`);
 }
 
@@ -763,6 +796,14 @@ function selfTest(): void {
   assert(!isScotusDecision('Argued. For petitioners: ...'), 'argument is not a decision');
   assert(isCoDecision('FINAL JUDGMENT entered in favor of defendant'), 'CO decision detected');
   assert(!isCoDecision('NOTICE of Supplemental Authorities'), 'routine filing is not a decision');
+  // Garcia doc#95 regression: attachment descriptions name ANOTHER case's order
+  // (Ortega v. Lujan Grisham, D.N.M.) and must not mark the host case decided.
+  const garciaDoc95 = 'NOTICE of Supplemental Authorities by Plaintiffs Alicia Garcia, Rocky Mountain Gun Owners (Attachments: # 1 Exhibit 1 - Order Granting Summary Judgment, # 2 Exhibit 2 - Final Judgment, # 3 Exhibit 3 - Order Granting Stipulated Injunction)(McCoy, Michael) (Entered: 12/08/2026)';
+  assert(isCoDecision(garciaDoc95), 'raw Garcia text WOULD false-positive (documents the bug)');
+  assert(!isCoDecision(stripAttachments(garciaDoc95)), 'Garcia attachment block stripped → not a decision');
+  assert(stripAttachments(garciaDoc95).startsWith('NOTICE of Supplemental Authorities'), 'strip keeps the entry action');
+  assert(isCoDecision(stripAttachments('ORDER GRANTING SUMMARY JUDGMENT (Attachments: # 1 Proposed Judgment)')), 'real CO order still detected after stripping');
+  assert(!isCoDecision('MOTION for summary judgment by Defendant'), 'a party\'s SJ motion is a request, not a decision');
   const gnl = parseGrantedNotedList(
     '26-452     CFX   DAVENPORT V. ASSOCIATION OF NEW JERSEY RIFLE & PISTOL CLUBS, INC.\n' +
       '                 Court: USCA-3                       Granted: 12/16/26\n',
