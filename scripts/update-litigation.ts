@@ -14,9 +14,9 @@
  *   2. DECISION handling. When the latest entry shows a decision (SCOTUS opinion
  *      delivered / judgment, or a CO final judgment), fetch the opinion text
  *      (opinionUrl PDF when it is a real opinion; otherwise the docket entry
- *      text), have LOCAL ollama write a 3-5 sentence decision summary, and update
- *      status/decided/summary. Merely-argued or routine filings append a timeline
- *      entry (CO) / note instead of rewriting the summary.
+ *      text), have the LOCAL vLLM qwen4 lane write a 3-5 sentence decision
+ *      summary, and update status/decided/summary. Merely-argued or routine
+ *      filings append a timeline entry (CO) / note instead of rewriting the summary.
  *   3. DISCOVER new cases.
  *        CO federal: CourtListener API search q="second amendment" colorado
  *        (type=r), filtered to court_id in {cod, ca10}, dateFiled >= 2022-01-01,
@@ -29,15 +29,18 @@
  *        Requires COURTLISTENER_API_TOKEN for the CO search; without it the CO
  *        discovery is skipped (SCOTUS discovery and all monitoring need no token).
  *   4. FORMAT new cases to the site's JSON shape, drafting summary/parties via
- *      LOCAL ollama from the docket text, and mark them with a note so a human
- *      can review.
+ *      the LOCAL vLLM qwen4 lane from the docket text, and mark them with a note
+ *      so a human can review.
  *   5. WRITE the JSON files and commit + push ONLY when content actually changed.
  *      No-op runs write nothing and exit 0 (standing no-flood rule).
  *
- * LOCAL-FIRST: every LLM call hits local ollama (http://localhost:11434/api/chat,
- * model qwen3:8b, think:false, 60 s cap). A timeout/failure skips that case for
- * this run and retries next run. NO cloud LLM calls — this is why the job runs on
- * this box, not CI.
+ * LOCAL-FIRST: every LLM call hits the local vLLM qwen4 lane
+ * (http://localhost:8065/v1/chat/completions, model qwen4-35b-a3b-fp8). The lane
+ * is the owner's GPU inference service. Lifecycle: if it is already up (a Hermes
+ * profile is using it) the job uses it and never stops it; if it is down the job
+ * starts it via `make up`, works, then stops it. A timeout/failure skips that
+ * case for this run and retries next run. NO cloud LLM calls — this is why the
+ * job runs on this box, not CI.
  *
  * Self-contained: no imports from src/ (node:fs, node:path, node:child_process,
  * global fetch only). Run from the repo root.
@@ -64,9 +67,22 @@ const CL_SEARCH =
 const CO_COURTS = new Set(['cod', 'ca10']);
 /** Discovery recency guard: only flag dockets filed on/after this date. */
 const DISCOVERY_MIN_FILED = '2022-01-01';
-const OLLAMA_URL = 'http://localhost:11434/api/chat';
-const OLLAMA_MODEL = 'qwen3:8b';
-const OLLAMA_TIMEOUT_MS = 60_000; // short cap: qwen3:8b on CPU can be slow; skip + retry next run
+// --- LLM backend: local vLLM qwen4 lane (NOT ollama) ------------------------
+// qwen3:8b on CPU runs <1 tok/s (>360s for a 400-token draft) and the only way
+// to speed it up is un-isolating CPUs 32-127, which are load-bearing for the
+// GPU/vLLM lane (isolcpus=32-127). The vLLM qwen4 lane answers in ~1s and is
+// local (satisfies the local-first mandate). Using it is a read-only API call
+// against an existing service — no GPU/kernel/podman config is changed.
+const VLLM_URL = 'http://localhost:8065/v1/chat/completions';
+const VLLM_HEALTH_URL = 'http://localhost:8065/v1/models';
+const VLLM_MODEL = 'qwen4-35b-a3b-fp8';
+const VLLM_CONTAINER = 'qwen4-35b-a3b-fp8';
+const VLLM_DIR = '/home/noether/vllm-podman';
+// Generous ceiling; the lane answers in ~1s. A genuine hang still skips + retries.
+const LLM_TIMEOUT_MS = 360_000;
+// Cold-start budget: model load + GPU init + flashinfer autotune can take minutes.
+const VLLM_START_TIMEOUT_MS = 600_000;
+const VLLM_POLL_INTERVAL_MS = 5_000;
 const AUTO_NOTE = 'AUTO-ADDED by update-litigation.ts — verify parties/dates before relying on this entry.';
 
 /** 2A case-name filter for the SCOTUS Granted & Noted List (case names are CAPS). */
@@ -341,35 +357,119 @@ function timelineLabel(text: string): string {
   return t.length > 160 ? `${t.slice(0, 157)}...` : t;
 }
 
-// --- local ollama -----------------------------------------------------------
-async function ollamaChat(prompt: string, numPredict = 400): Promise<string | null> {
+// --- local vLLM qwen4 lane --------------------------------------------------
+// Lifecycle per the owner's design (2026-12-17): if the lane is already up
+// (almost certainly a Hermes profile is using it) use it and NEVER stop it; if
+// it is down, start it, do the work, then stop it. We only ever stop a
+// container we started ourselves.
+let vllmStartedByUs = false;
+
+/** True when the OpenAI-compatible endpoint answers (model loaded + ready). */
+async function vllmHealthy(): Promise<boolean> {
   try {
-    const res = await fetch(OLLAMA_URL, {
+    const res = await fetch(VLLM_HEALTH_URL, { signal: AbortSignal.timeout(5_000) });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+/** True when the podman container is in the running state. */
+function vllmContainerRunning(): boolean {
+  try {
+    const out = execFileSync('podman', ['inspect', '-f', '{{.State.Running}}', VLLM_CONTAINER], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    return out === 'true';
+  } catch {
+    return false;
+  }
+}
+
+/** Poll the health endpoint until ready or the budget expires. */
+async function waitForVllmHealthy(budgetMs: number): Promise<boolean> {
+  const deadline = Date.now() + budgetMs;
+  while (Date.now() < deadline) {
+    if (await vllmHealthy()) return true;
+    await new Promise((r) => setTimeout(r, VLLM_POLL_INTERVAL_MS));
+  }
+  return vllmHealthy();
+}
+
+/**
+ * Ensure the lane can serve a request. Returns true when ready.
+ * - Already healthy → ready (pre-existing; we will not stop it).
+ * - Container up but model still loading → wait it out (not ours to stop).
+ * - Container down → start it via the owner's `make up`, wait, and mark that WE
+ *   started it so shutdownLane() stops it afterwards.
+ */
+async function ensureVllmUp(): Promise<boolean> {
+  if (await vllmHealthy()) return true;
+  if (vllmContainerRunning()) {
+    console.log('[litigation] vLLM container up, model loading — waiting for health');
+    return waitForVllmHealthy(VLLM_START_TIMEOUT_MS);
+  }
+  console.log(`[litigation] vLLM lane down — starting ${VLLM_CONTAINER} via make up`);
+  try {
+    execFileSync('make', ['up', `SVC=${VLLM_CONTAINER}`], {
+      cwd: VLLM_DIR,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      timeout: 120_000,
+    });
+  } catch (err) {
+    console.warn(`[litigation] make up failed: ${err instanceof Error ? err.message : String(err)}`);
+    return false;
+  }
+  vllmStartedByUs = true;
+  return waitForVllmHealthy(VLLM_START_TIMEOUT_MS);
+}
+
+/** Stop the lane ONLY if this run started it. Never touches a pre-existing lane. */
+function shutdownVllm(): void {
+  if (!vllmStartedByUs) return;
+  console.log('[litigation] stopping vLLM lane (we started it this run)');
+  try {
+    execFileSync('podman', ['stop', VLLM_CONTAINER], { stdio: ['ignore', 'pipe', 'ignore'], timeout: 120_000 });
+  } catch (err) {
+    console.warn(`[litigation] podman stop failed: ${err instanceof Error ? err.message : String(err)}`);
+  }
+  vllmStartedByUs = false;
+}
+
+/** One chat completion against the local vLLM lane. Returns text or null. */
+async function llmChat(prompt: string, maxTokens = 400): Promise<string | null> {
+  if (!(await ensureVllmUp())) {
+    console.warn('[litigation] vLLM lane unavailable — skipped (retry next run)');
+    return null;
+  }
+  try {
+    const res = await fetch(VLLM_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: OLLAMA_MODEL,
+        model: VLLM_MODEL,
         messages: [{ role: 'user', content: prompt }],
         stream: false,
-        think: false,
-        options: { num_predict: numPredict, temperature: 0.3 },
+        max_tokens: maxTokens,
+        temperature: 0.3,
       }),
-      signal: AbortSignal.timeout(OLLAMA_TIMEOUT_MS),
+      signal: AbortSignal.timeout(LLM_TIMEOUT_MS),
     });
     if (!res.ok) {
-      console.warn(`[litigation] ollama HTTP ${res.status} — skipped (retry next run)`);
+      console.warn(`[litigation] vLLM HTTP ${res.status} — skipped (retry next run)`);
       return null;
     }
-    const data = (await res.json()) as { message?: { content?: string } };
-    return (data.message?.content || '').trim() || null;
+    const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+    return (data.choices?.[0]?.message?.content || '').trim() || null;
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    console.warn(`[litigation] ollama FAILED (${msg}) — skipped, will retry next run`);
+    console.warn(`[litigation] vLLM FAILED (${msg}) — skipped, will retry next run`);
     return null;
   }
 }
 
-/** Extract a JSON object from an ollama reply (strips markdown fences). */
+/** Extract a JSON object from an LLM reply (strips markdown fences). */
 function extractJson(text: string): Record<string, unknown> | null {
   const t = text.replace(/```json/gi, '').replace(/```/g, '').trim();
   const start = t.indexOf('{');
@@ -383,7 +483,7 @@ function extractJson(text: string): Record<string, unknown> | null {
 }
 
 /** 3-5 sentence decision summary from opinion/docket text. */
-async function ollamaDecisionSummary(title: string, text: string): Promise<string | null> {
+async function decisionSummary(title: string, text: string): Promise<string | null> {
   const prompt = [
     'You are writing a factual decision summary of a court case for a public litigation tracker.',
     'Write exactly 3-5 sentences describing the procedural history, the holding, and the vote/author if known.',
@@ -397,11 +497,11 @@ async function ollamaDecisionSummary(title: string, text: string): Promise<strin
     '',
     'Write the 3-5 sentence decision summary now (output only the summary):',
   ].join('\n');
-  return ollamaChat(prompt, 500);
+  return llmChat(prompt, 500);
 }
 
 /** Draft summary + parties + question for a new case from docket text. */
-async function ollamaDraftCase(kind: 'co' | 'scotus', title: string, text: string): Promise<Record<string, string> | null> {
+async function draftCase(kind: 'co' | 'scotus', title: string, text: string): Promise<Record<string, string> | null> {
   const partyKeys = kind === 'co' ? 'plaintiffs' : 'petitioners';
   const otherKeys = kind === 'co' ? 'defendants' : 'respondents';
   const prompt = [
@@ -422,7 +522,7 @@ async function ollamaDraftCase(kind: 'co' | 'scotus', title: string, text: strin
     '',
     'Return the JSON object now:',
   ].join('\n');
-  const reply = await ollamaChat(prompt, 600);
+  const reply = await llmChat(prompt, 600);
   if (!reply) return null;
   const json = extractJson(reply);
   if (!json) return null;
@@ -518,7 +618,7 @@ async function monitorCoCases(coCases: CoCase[], dryRun: boolean): Promise<Detec
 async function applyCoChange(c: CoCase, entry: { docNum: string; date: string; text: string }, decision: boolean): Promise<void> {
   const iso = toIsoDate(entry.date) || entry.date;
   if (decision) {
-    const summary = await ollamaDecisionSummary(c.title, entry.text);
+    const summary = await decisionSummary(c.title, entry.text);
     if (summary) {
       c.summary = summary;
       c.status = 'decided';
@@ -526,7 +626,7 @@ async function applyCoChange(c: CoCase, entry: { docNum: string; date: string; t
       console.log(`    → rewrote summary + status=decided for ${c.slug}`);
       return;
     }
-    console.warn(`    → decision detected but ollama summary unavailable — appended timeline only (retry next run)`);
+    console.warn(`    → decision detected but LLM summary unavailable — appended timeline only (retry next run)`);
   }
   // Avoid duplicate timeline entries for the same date.
   if (!c.timeline.some((t) => t.date === iso)) {
@@ -592,7 +692,7 @@ async function applyScotusChange(c: NationalCase, entry: { date: string; text: s
         if (t) text = t;
       }
     }
-    const summary = await ollamaDecisionSummary(c.title, text);
+    const summary = await decisionSummary(c.title, text);
     if (summary) {
       c.summary = summary;
       c.status = 'DECIDED';
@@ -601,9 +701,9 @@ async function applyScotusChange(c: NationalCase, entry: { date: string; text: s
       console.log(`    → rewrote summary + status=DECIDED for ${c.id}`);
       return;
     }
-    // Decision detected but ollama unavailable: do NOT advance the baseline, so
+    // Decision detected but LLM unavailable: do NOT advance the baseline, so
     // the decision summary is retried on the next run.
-    console.warn(`    → decision detected but ollama summary unavailable — will retry next run`);
+    console.warn(`    → decision detected but LLM summary unavailable — will retry next run`);
     return;
   }
   // Merely argued / routine filing: record in the note, leave the summary intact.
@@ -730,7 +830,7 @@ async function formatNewCoCase(hit: ClSearchHit): Promise<CoCase | null> {
   if (r.status !== 200 || !r.body) return null;
   const entry = clLatestEntry(r.body);
   const text = entry ? entry.text : stripTags(r.body).slice(0, 3000);
-  const draft = await ollamaDraftCase('co', hit.caseName, text);
+  const draft = await draftCase('co', hit.caseName, text);
   if (!draft || !draft.summary) return null;
   const filedIso = hit.dateFiled; // already YYYY-MM-DD from the API
   const slug = hit.caseName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
@@ -757,7 +857,7 @@ async function formatNewScotusCase(entry: GnlEntry): Promise<NationalCase | null
   const r = await fetchUrl(docketUrl);
   if (r.status !== 200 || !r.body) return null;
   const text = stripTags(r.body).slice(0, 4000);
-  const draft = await ollamaDraftCase('scotus', entry.name, text);
+  const draft = await draftCase('scotus', entry.name, text);
   if (!draft || !draft.summary) return null;
   const term = currentTermYear();
   const argLong = entry.argumentDate ? toLongDate(entry.argumentDate) : null;
@@ -855,7 +955,7 @@ async function main(): Promise<number> {
     return 0;
   }
 
-  // Format + append new cases (ollama drafts; failures skip and retry next run).
+  // Format + append new cases (vLLM drafts; failures skip and retry next run).
   let coAdded = 0;
   let natAdded = 0;
   for (const hit of newCo) {
@@ -882,6 +982,10 @@ async function main(): Promise<number> {
       console.warn(`[litigation] SCOTUS case draft unavailable — skipped (retry next run): No. ${entry.caseNumber}`);
     }
   }
+
+  // All LLM work is done. Release the lane if WE started it this run; a
+  // pre-existing lane (a Hermes profile is using it) is left untouched.
+  shutdownVllm();
 
   const coChanged = detections.some((d) => d.kind === 'co') || coAdded > 0;
   const natChanged = detections.some((d) => d.kind === 'scotus') || natAdded > 0;
