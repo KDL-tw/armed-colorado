@@ -38,13 +38,18 @@ export interface FreshnessStamps {
 }
 
 /** Canonical form for order-independent content comparison: keys sorted at
- *  every level, the freshness fields stripped at every level. */
+ *  every level, the freshness fields stripped at every level. `changed` is
+ *  stripped too: it is the OUTPUT of this comparison (stampFreshness persists
+ *  it into the file), so a previously-written `changed` field would otherwise
+ *  make every later run compare "prev has changed, next doesn't" and report a
+ *  false content change — churning the file (and a daily-commit flood) on
+ *  every no-op run. */
 function canonical(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(canonical);
   if (value !== null && typeof value === "object") {
     const out: Record<string, unknown> = {};
     for (const k of Object.keys(value as Record<string, unknown>).sort()) {
-      if (k === "fetchedAt" || k === "updatedAt") continue;
+      if (k === "fetchedAt" || k === "updatedAt" || k === "changed") continue;
       out[k] = canonical((value as Record<string, unknown>)[k]);
     }
     return out;
