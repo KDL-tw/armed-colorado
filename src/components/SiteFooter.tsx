@@ -6,7 +6,7 @@ const FOOTER_LINKS = [
   { href: "/statutes", label: "Colorado Statutes" },
   { href: "/concealed-carry", label: "Concealed Carry" },
   { href: "/self-defense", label: "Self-Defense" },
-  { href: "/testify", label: "How to Testify" },
+  { href: "/civil-engagement", label: "Civil Engagement" },
   { href: "/gun-trusts", label: "Gun Trusts" },
   { href: "/restore-rights", label: "Restore Rights" },
 ];

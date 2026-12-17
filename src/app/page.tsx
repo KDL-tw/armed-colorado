@@ -37,10 +37,10 @@ export default function HomePage() {
               Find Legislators
             </Link>
             <Link
-              href="/testifying"
+              href="/civil-engagement"
               className="animate-rise-delay border-2 border-navy bg-white/90 px-6 py-3 text-sm font-semibold tracking-wide text-navy transition hover:border-amber hover:text-amber-deep"
             >
-              How to Testify
+              Civil Engagement
             </Link>
             <Link
               href="/litigation"
