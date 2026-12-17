@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Armed Colorado data-freshness loop — one source per invocation.
 #
-# usage: scripts/freshness-loop.sh <chp>
+# usage: scripts/freshness-loop.sh <chp|billwatch>
 #
 # Implements the standing data loop (user requirement 2026-11-18):
 #   auto-detect  → the fetch/verify scripts compare the live source against
@@ -31,19 +31,23 @@
 #
 # Cron (noether's crontab):
 #   10 7 * * *   chp         (daily; CBI pages are cheap)
+#   0 9,13,17 * * *  billwatch  (3x/day; gated to the 2027 session window
+#                                09 Jan – 12 May 2027 inside the case below)
 # Districts moved to GitHub (.github/workflows/district-maps.yml, quarterly) —
 # no local case; GitHub is the sole district updater.
 # Committees moved to GitHub (.github/workflows/committee-freshness.yml, daily
 # during the 2027 session) — no local case; GitHub is the sole committee updater.
 # The SSF list runs its own loop: scripts/check-sb25-ssf.ts via the existing
 # daily hermes cron (sb25-ssf-updater) — same discipline, pre-dating this.
-# The gun-bill catalog is intentionally NOT looped: session activity would
-# produce a real commit nearly daily (user rule: no commit floods).
+# The historical gun-bill catalog (gun-bill-catalog-20260828.json) is NOT
+# looped. The 2027 catalog (gun-bill-catalog-2027.json) IS looped by the
+# billwatch case during the session window only (Option A: commit+push only on
+# real bill changes; no-op runs leave the tree clean — no commit floods).
 set -uo pipefail
 
 REPO=/home/noether/renhorne/armed-colorado
 LOG="$REPO/.cache/freshness-loop.log"
-SOURCE="${1:?usage: freshness-loop.sh <chp>}"
+SOURCE="${1:?usage: freshness-loop.sh <chp|billwatch>}"
 SKIP_FLAG="$REPO/.cache/skip-notified-$SOURCE"
 cd "$REPO" || exit 1
 mkdir -p .cache
@@ -89,6 +93,7 @@ fi
 # --- guard 2: uncommitted local edits under this source's data paths --------
 case "$SOURCE" in
   chp)        DATA_PATHS="data/chp" ;;
+  billwatch)  DATA_PATHS="data/gun-bill-catalog-2027.json" ;;
 esac
 if [ -n "$(git status --porcelain $DATA_PATHS)" ]; then
   log "SKIP: uncommitted local edits under $DATA_PATHS"
@@ -107,6 +112,26 @@ case "$SOURCE" in
     fi
     npm run fetch-chp-reciprocity >> "$LOG" 2>&1
     npm run fetch-chp-sheriffs >> "$LOG" 2>&1
+    ;;
+  billwatch)
+    # 2027 session billwatch. The fetch script is self-contained: it pulls the
+    # CO GA "firearm" search for the 2027 session, diffs against
+    # data/gun-bill-catalog-2027.json, generates ollama summaries for new
+    # bills, and commits+pushes that one file ONLY when content changed.
+    # Session-window gate (09 Jan – 12 May 2027, local date): outside it the
+    # job is a silent no-op (no notify — the normal state most of the year).
+    # The script re-checks the window itself, so a direct run is safe too.
+    TODAY=$(date +%Y-%m-%d)
+    if [[ "$TODAY" < "2027-01-09" || "$TODAY" > "2027-05-12" ]]; then
+      log "outside 2027 session window ($TODAY) — nothing to do"
+      exit 0
+    fi
+    if ! npx tsx scripts/fetch-billwatch-2027.ts >> "$LOG" 2>&1; then
+      notify "billwatch 2027 fetch FAILED — see .cache/freshness-loop.log. Log tail: $(tail -n 2 "$LOG" | tr '\n' ' ')"
+      exit 1
+    fi
+    log "billwatch 2027 fetch done (script committed+pushed if content changed)"
+    exit 0
     ;;
 esac
 
