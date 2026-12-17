@@ -63,7 +63,7 @@ const OUTCOMES = [
   },
   {
     x: 325,
-    action: "Vetoed, then overridden by two-thirds of each chamber",
+    action: "Vetoed, then overridden by two-thirds",
     result: "BILL BECOMES LAW",
     law: true,
   },
