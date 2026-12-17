@@ -35,7 +35,9 @@ export type GunBillCatalogEntry = {
   billNumber: string;
   title: string;
   summary: string;
-  position: GunBillPosition;
+  /** RMGO stance. Optional: CO GA-sourced bills (e.g. the 2027-session
+   *  billwatch catalog) have no RMGO position, and the field is not rendered. */
+  position?: GunBillPosition;
   status: GunBillStatus;
   sponsors: string[];
   sponsorLinks?: SponsorLink[];

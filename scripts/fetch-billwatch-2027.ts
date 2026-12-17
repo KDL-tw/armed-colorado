@@ -1,16 +1,18 @@
 /**
  * fetch-billwatch-2027.ts — Billwatch 2027-session freshness job.
  *
- * Monitors the CO GA bill search for 2027-session bills matching the
- * "firearm" keyword and maintains data/gun-bill-catalog-2027.json — a
- * standalone 2027 year-group file. The historical catalog
- * (gun-bill-catalog-20260828.json) is NEVER touched (sponsorLinks
- * invariant safe).
+ * Monitors the CO GA bill search for 2027-session bills and maintains
+ * data/gun-bill-catalog-2027.json — a standalone 2027 year-group file.
+ * Discovery is pull-all + local filter: fetch every 2027-session bill, keep
+ * those whose title matches the 2A keyword list (KEYWORDS below). The
+ * historical catalog (gun-bill-catalog-20260828.json) is NEVER touched
+ * (sponsorLinks invariant safe).
  *
  * Per run:
  *   1. Session-window gate: runs only 09 Jan – 12 May 2027. Outside the
  *      window → clean no-op, exit 0. (--force bypasses, for manual testing.)
- *   2. Pull the keyword search results, paginated (25/page).
+ *   2. Pull ALL 2027-session bills, paginated (25/page), then filter in-script
+ *      by the 2A keyword list against each bill's title.
  *   3. Per bill: fetch the bill page → title (.full-bill-topic h1), status
  *      (.final-status-badge-* p), latest activity (first Bill History row),
  *      prime sponsors (<h2>Prime Sponsors</h2> tiles), bill-text URL (first
@@ -39,7 +41,17 @@ import { execFileSync } from 'child_process';
 
 // --- config -----------------------------------------------------------------
 const SESSION = '2027 Regular Session'; // CO GA session-filter value format (plan open item: confirm before 09 Jan 2027)
-const KEYWORD = 'firearm';              // the search's only reliable 2A filter (no 2A subject exists)
+// 2A keyword list (spec §"2A keyword list", tunable). The CO GA search has no
+// 2A subject, so discovery is pull-all + local filter: fetch every 2027-session
+// bill and keep those whose title matches any keyword. Add/remove terms here to
+// tune coverage — this list is the lever for catching missed / over-included bills.
+const KEYWORDS = [
+  'firearm', 'gun', 'weapon', 'ammunition', 'magazine',
+  'concealed carry', 'open carry', 'permit-to-carry',
+  'preemption', 'stand-your-ground', 'castle doctrine',
+  'shooting range', 'nfa', 'suppressor', 'short-barreled',
+  'background check', 'red flag', 'extreme risk protection order',
+];
 const SEARCH_BASE = 'https://leg.colorado.gov/bills/bill-search';
 const ORIGIN = 'https://leg.colorado.gov';
 const CATALOG_REL = 'data/gun-bill-catalog-2027.json';
@@ -230,13 +242,24 @@ function parseSearchRows(html: string): SearchRow[] {
   return rows;
 }
 
+/** True when a bill title matches any 2A keyword (case-insensitive substring).
+ *  Title-only by design: the search row carries the title, and the spec's
+ *  discovery is pull-all + local title filter. */
+function matches2A(title: string): boolean {
+  const t = title.toLowerCase();
+  return KEYWORDS.some((kw) => t.includes(kw));
+}
+
 async function fetchSearchRows(): Promise<SearchRow[]> {
+  // Pull-all: no q= param — fetch every bill in the session, then filter by the
+  // 2A keyword list against the title (spec: pull-all is the complete net; the
+  // search has no 2A subject). Pagination ends on an empty page (added === 0).
   const all: SearchRow[] = [];
   const seen = new Set<string>();
   let page = 1;
   let total: number | null = null;
   for (;;) {
-    const url = `${SEARCH_BASE}?q=${encodeURIComponent(KEYWORD)}&sessions%5B%5D=${encodeURIComponent(SESSION)}&page=${page}`;
+    const url = `${SEARCH_BASE}?sessions%5B%5D=${encodeURIComponent(SESSION)}&page=${page}`;
     const html = await fetchPage(url);
     if (html === null) throw new Error(`bill-search fetch failed (page ${page})`);
     if (ZERO_RE.test(html)) break; // "Showing 0 results"
@@ -256,7 +279,9 @@ async function fetchSearchRows(): Promise<SearchRow[]> {
     if (page > 60) { console.warn('[billwatch-2027] pagination safety cap (60 pages) reached'); break; }
     await sleep(DELAY_MS);
   }
-  return all;
+  const matched = all.filter((r) => matches2A(r.title));
+  console.log(`[billwatch-2027] scanned ${all.length} session item(s), ${matched.length} matched 2A keywords`);
+  return matched;
 }
 
 function extractPrimeSponsors(html: string): SponsorLink[] {
@@ -344,7 +369,7 @@ async function main() {
     process.exit(0);
   }
 
-  console.log(`[billwatch-2027] fetching "${KEYWORD}" bills, session "${SESSION}" ...`);
+  console.log(`[billwatch-2027] pulling all session "${SESSION}" bills, filtering by ${KEYWORDS.length} 2A keywords ...`);
   let rows: SearchRow[];
   try {
     rows = await fetchSearchRows();

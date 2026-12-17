@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { loadGunBillCatalog, GUN_BILL_CATALOG_REL } from "@/lib/gun-bill/catalog-client";
+import { loadGunBillCatalog, getGunBillStampFile } from "@/lib/gun-bill/catalog-client";
 import { ContentShell } from "@/components/ContentShell";
 import { DataStamp } from "@/components/DataStamp";
 import { getDataFreshness } from "@/lib/data/freshness";
@@ -36,7 +36,7 @@ export default async function BillwatchPage() {
   }
 
   const catalogFresh = await getDataFreshness({
-    file: GUN_BILL_CATALOG_REL,
+    file: getGunBillStampFile(),
     data: catalog,
   });
 
