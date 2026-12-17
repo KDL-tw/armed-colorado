@@ -122,7 +122,16 @@ async function fetchUrl(
         void res.body?.cancel();
         return { status: res.status, body: "" };
       }
-      return { status: res.status, body: await res.text() };
+      const body = await res.text();
+      // Retry on non-200 status when readBody is set and attempts > 1.
+      // CO AG bot-walls with HTTP 202 + empty body — a successful fetch, not an exception.
+      // A genuine 404 is caught by the separate link-health check, so this does not mask breakage.
+      if (res.status !== 200 && attempt < attempts) {
+        lastError = `HTTP ${res.status}`;
+        await new Promise((r) => setTimeout(r, 2000 * attempt));
+        continue;
+      }
+      return { status: res.status, body };
     } catch (e) {
       lastError = e instanceof Error ? e.message : String(e);
       if (attempt < attempts) await new Promise((r) => setTimeout(r, 2000 * attempt));
