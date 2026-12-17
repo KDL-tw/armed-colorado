@@ -4,7 +4,6 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/clients";
 import {
-  FALLBACK_CASES,
   FALLBACK_RESOURCES,
   FALLBACK_SB25_FAQS,
   type CcwOrg,
@@ -16,6 +15,7 @@ import {
   type SourceLink,
   type TimelineItem,
 } from "@/lib/data/fallback";
+import { loadCoCases } from "@/lib/data/litigation-data";
 
 function asTimeline(value: unknown): TimelineItem[] {
   if (!Array.isArray(value)) return [];
@@ -41,13 +41,13 @@ function asSources(value: unknown): SourceLink[] {
 
 export async function getLitigationCases(): Promise<LitigationCase[]> {
   const client = createAnonClient();
-  if (!client) return FALLBACK_CASES;
+  if (!client) return loadCoCases();
   const { data, error } = await client
     .from("litigation_cases")
     .select("*")
     .eq("published", true)
     .order("title");
-  if (error || !data?.length) return FALLBACK_CASES;
+  if (error || !data?.length) return loadCoCases();
   return data.map((row) => ({
     ...row,
     timeline: asTimeline(row.timeline),

@@ -1,0 +1,195 @@
+[
+  {
+    "slug": "garcia-v-polis",
+    "title": "Garcia v. Polis",
+    "court": "U.S. District Court for the District of Colorado",
+    "docket": "1:23-cv-02563",
+    "filed": "October 1, 2023",
+    "docket_url": "https://www.courtlistener.com/docket/67846039/rocky-mountain-gun-owners-v-polis/",
+    "plaintiffs": "Plaintiff: Alicia Garcia",
+    "defendants": "Defendant: Jared S. Polis, in his official capacity as Governor of the State of Colorado.",
+    "status": "active",
+    "summary": "The complaint challenges C.R.S. § 18-12-115, the “Waiting Period Act” enacted by HB23-1219 and signed by Governor Polis on April 28, 2023, which took effect October 1, 2023. The statute makes it unlawful for a seller to deliver a purchased firearm until the later of three days after the background check is initiated or the Colorado bureau’s approval after completing the check, even if the purchaser passes the check immediately. Garcia alleges the Second Amendment’s plain text covers possessing bearable arms, so the Act is presumptively unconstitutional under Bruen and Colorado cannot point to any historical tradition of purchase waiting periods to justify it, the earliest of which dates to 1923. Garcia alleges that on October 1, 2023 she bought a lever-action .357/.38 Special rifle at Triple J Armory, passed her background check, paid the full price, and took title, but the store refused to deliver the firearm solely because of the Act. Garcia seeks a declaratory judgment that the Act is unconstitutional, a TRO and preliminary and permanent injunction against its enforcement, and remedies and attorneys’ fees under 42 U.S.C. § 1983.",
+    "timeline": [
+      {
+        "date": "2023-10-01",
+        "label": "Complaint filed (1:23-cv-02563)"
+      },
+      {
+        "date": "2023-11",
+        "label": "Preliminary injunction denied; appeal to 10th Circuit (No. 23-1380)"
+      }
+    ],
+    "sources": [
+      {
+        "label": "CourtListener docket",
+        "url": "https://www.courtlistener.com/docket/67846039/rocky-mountain-gun-owners-v-polis/"
+      },
+      {
+        "label": "Complaint (PDF)",
+        "url": "https://storage.courtlistener.com/recap/gov.uscourts.cod.227987/gov.uscourts.cod.227987.1.0.pdf"
+      },
+      {
+        "label": "MSLF case page",
+        "url": "https://mslegal.org/cases/garcia-v-polis/"
+      }
+    ]
+  },
+  {
+    "slug": "langston-v-humphreys",
+    "title": "Langston v. Humphreys",
+    "court": "District Court, Denver County, Colorado",
+    "docket": "2025CV31185",
+    "filed": "March 31, 2025",
+    "docket_url": "https://www.coloradojudicial.gov/dockets",
+    "plaintiffs": "Plaintiffs: Zachary Langston, Magnum Shooting Center of Colorado Springs, LLC, Colorado State Shooting Association, Firearms Policy Coalition, Inc., Second Amendment Foundation, and National Rifle Association of America",
+    "defendants": "Defendants: Heidi Humphreys, in her official capacity as Executive Director of the Department of Revenue, and Michael J. Allen, in his official capacity as District Attorney of the County of El Paso",
+    "status": "active",
+    "summary": "The complaint challenges Proposition KK, enacted as C.R.S. §§ 39-37-101 et seq., which levies a 6.5% excise tax on the retail sale of “any firearm, firearm precursor part, or ammunition” on and after April 1, 2025. Plaintiffs allege the tax infringes the Second Amendment because it implicates conduct protected by the Amendment's plain text, namely acquiring firearms and ammunition, by adding to the cost of acquiring them, and because the government cannot point to widespread, relevantly similar Founding-era analogues to justify it under Bruen. They further allege the tax unconstitutionally singles out the exercise of a constitutional right for special taxation, citing Supreme Court precedents holding that the exercise of fundamental rights cannot be targeted this way. Lead plaintiff Zachary Langston, an El Paso County resident, alleges he has decided to defer purchasing a roughly $4,000 rifle because the tax will inflate its cost, while plaintiff Magnum Shooting Center, a licensed Colorado Springs dealer, alleges it must register with the Department of Revenue, keep itemized invoices of every sale, and faces petty-offense prosecution for noncompliance. Plaintiffs seek a declaratory judgment that the tax violates the Second Amendment and a permanent injunction against enforcement of C.R.S. § 39-37-104 and the associated collection, record-keeping, inspection, and penalty provisions.",
+    "timeline": [
+      {
+        "date": "2025-03-31",
+        "label": "Complaint filed (2025CV31185)"
+      },
+      {
+        "date": "2025-05-20",
+        "label": "Department of Revenue answers the complaint"
+      },
+      {
+        "date": "2025-05-30",
+        "label": "Defendant Allen moves to dismiss"
+      },
+      {
+        "date": "2026-07-27",
+        "label": "Motion to dismiss denied (Judge Andrew Patrick McCallin)"
+      },
+      {
+        "date": "2026-08-17",
+        "label": "Defendant Allen answers the complaint"
+      }
+    ],
+    "sources": [
+      {
+        "label": "FPC case page",
+        "url": "https://www.firearmspolicy.org/langston"
+      },
+      {
+        "label": "SAF case page",
+        "url": "https://saf.org/cases/langston-v-humphreys/"
+      },
+      {
+        "label": "Complaint (PDF)",
+        "url": "https://assets.nationbuilder.com/firearmspolicycoalition/pages/10736/attachments/original/1743538761/2025.03.31_Complaint.pdf?1743538761"
+      },
+      {
+        "label": "Order denying motion to dismiss (PDF)",
+        "url": "https://assets.nationbuilder.com/firearmspolicycoalition/pages/10736/attachments/original/1785195960/2026.07.27_ORDER_Denying_Allen_MTD.pdf?1785195960"
+      },
+      {
+        "label": "Colorado Judicial Branch docket search",
+        "url": "https://www.coloradojudicial.gov/dockets"
+      }
+    ]
+  },
+  {
+    "slug": "del-toro-v-polis",
+    "title": "Del Toro v. Polis",
+    "court": "U.S. District Court for the District of Colorado",
+    "docket": "1:25-cv-02725",
+    "filed": "September 2, 2025",
+    "docket_url": "https://www.courtlistener.com/docket/71251750/del-toro-v-polis/",
+    "plaintiffs": "Plaintiffs: Israel Del Toro, Kathleen Clayton, Luke Sorensen, Nathanael Skiver, Jason Reeves, Garrett Flicker, and the Colorado State Shooting Association",
+    "defendants": "Defendants: Jared Schutz Polis (Governor), Philip Jacob Weiser (Attorney General), and Michael J. Allen (District Attorney, Fourth Judicial District), each in his official capacity",
+    "status": "active",
+    "summary": "The complaint challenges the constitutionality of SB25-003, the “Act Concerning the Prohibition of Certain Semiautomatic Firearms and Rapid-Fire Devices,” signed by Governor Polis on April 10, 2025. The Act makes it a crime to manufacture, distribute, transfer, sell, or purchase most specified semiautomatic firearms unless the buyer first obtains a “Firearms Safety Course Eligibility Card” after completing safety courses and passing an instructor-administered exam with a score of at least ninety percent, with that permit-to-purchase scheme taking effect August 1, 2026; it also reclassifies rapid-fire devices such as forced-reset triggers as “dangerous weapons” (a class 5 felony) and bans the transfer, purchase, sale, and possession of large-capacity magazines. Plaintiffs allege the Act’s restrictions on arms-bearing conduct are covered by the Second Amendment’s plain text and are presumptively unconstitutional under Bruen because no relevantly similar historical analogue existed at the Founding. Lead plaintiff Israel Del Toro, a disabled Air Force veteran who lost a hand in an IED blast in Afghanistan, alleges he relies on a forced-reset trigger and an AR-platform pistol with a stabilizing brace that the Act would criminalize, and that the Act provides no accommodation for disabled persons. Plaintiffs seek a declaratory judgment that the Act violates the Second Amendment on its face and as applied, a permanent injunction against enforcement by Governor Polis, Attorney General Weiser, and District Attorney Allen, and damages and attorneys’ fees under 42 U.S.C. § 1983.",
+    "timeline": [
+      {
+        "date": "2025-09-02",
+        "label": "Complaint filed"
+      },
+      {
+        "date": "2026",
+        "label": "Motion practice ongoing — check CourtListener / PACER"
+      }
+    ],
+    "sources": [
+      {
+        "label": "CourtListener docket",
+        "url": "https://www.courtlistener.com/docket/71251750/del-toro-v-polis/"
+      },
+      {
+        "label": "Complaint (PDF)",
+        "url": "https://storage.courtlistener.com/recap/gov.uscourts.cod.246985/gov.uscourts.cod.246985.1.0.pdf"
+      },
+      {
+        "label": "Justia docket",
+        "url": "https://dockets.justia.com/docket/colorado/codce/1:2025cv02725/246985"
+      },
+      {
+        "label": "MSLF case page",
+        "url": "https://mslegal.org/cases/del-toro-v-polis/"
+      },
+      {
+        "label": "SB25-003",
+        "url": "https://leg.colorado.gov/bills/sb25-003"
+      }
+    ]
+  },
+  {
+    "slug": "doj-v-denver",
+    "title": "DOJ v. Denver & Colorado",
+    "court": "U.S. District Court for the District of Colorado",
+    "docket": "1:26-cv-01929 (lead case, consolidated with 1:26-cv-01950)",
+    "filed": "May 5, 2026",
+    "docket_url": "https://www.courtlistener.com/docket/73295484/united-states-v-city-and-county-of-denver-colorado/",
+    "note": "Originally two separate cases: United States v. City and County of Denver, No. 1:26-cv-01929 (complaint filed May 5, 2026, challenging Denver's “assault weapons” ordinance) and United States v. State of Colorado, No. 1:26-cv-01950 (complaint filed May 6, 2026, challenging the state magazine ban). Consolidated on October 30, 2026 by Judge S. Kato Crews; 1:26-cv-01929 is the lead case and all future filings are made there.",
+    "plaintiffs": "Plaintiff: United States of America",
+    "defendants": "Defendants: City and County of Denver, Colorado; Denver Police Department; State of Colorado; Colorado Department of Public Safety",
+    "status": "active",
+    "summary": "This consolidated action combines two pattern-or-practice suits brought by the United States under 34 U.S.C. § 12601 of the Violent Crime Control and Law Enforcement Act. The Denver complaint challenges Denver Municipal Code § 38-121(c), which makes it a crime to carry, store, keep, manufacture, sell, or otherwise possess an “assault weapon” — a definition that reaches semiautomatic rifles with magazines holding more than fifteen rounds and which the United States alleges effectively bans AR-15-style rifles with standard-capacity magazines. The Colorado complaint challenges the state magazine ban, C.R.S. § 18-12-302, which makes it a crime to sell, transfer, or possess a magazine with a capacity of more than fifteen rounds, which the United States alleges are in fact the standard-capacity magazines for common firearms such as the AR-15. The United States alleges that both laws target arms in common use and are therefore presumptively unconstitutional under Bruen, and that Denver police officers, the Colorado State Patrol, and the Colorado Bureau of Investigation routinely enforce them, constituting a pattern or practice of depriving persons of their Second Amendment rights. The United States seeks declaratory and injunctive relief under 34 U.S.C. § 12601(b) to end the pattern or practice.",
+    "timeline": [
+      {
+        "date": "2026-05-05",
+        "label": "USA v. Denver complaint filed (1:26-cv-01929)"
+      },
+      {
+        "date": "2026-05-06",
+        "label": "USA v. Colorado complaint filed (1:26-cv-01950)"
+      },
+      {
+        "date": "2026-10-23",
+        "label": "Order to show cause re: consolidation (Judge S. Kato Crews)"
+      },
+      {
+        "date": "2026-10-30",
+        "label": "Consolidated into 1:26-cv-01929 (lead case); all future filings made there"
+      }
+    ],
+    "sources": [
+      {
+        "label": "CourtListener docket (lead case)",
+        "url": "https://www.courtlistener.com/docket/73295484/united-states-v-city-and-county-of-denver-colorado/"
+      },
+      {
+        "label": "CourtListener docket (USA v. Colorado)",
+        "url": "https://www.courtlistener.com/docket/73301783/united-states-v-state-of-colorado/"
+      },
+      {
+        "label": "DOJ press release (Denver)",
+        "url": "https://www.justice.gov/opa/pr/justice-department-sues-city-denver-unconstitutional-weapons-bans"
+      },
+      {
+        "label": "Denver complaint (PDF)",
+        "url": "https://www.justice.gov/crt/media/1439466/dl"
+      },
+      {
+        "label": "DOJ press release (Colorado)",
+        "url": "https://www.justice.gov/opa/pr/justice-department-sues-state-colorado-unconstitutional-weapons-ban"
+      },
+      {
+        "label": "Colorado complaint (PDF)",
+        "url": "https://www.justice.gov/crt/media/1439591/dl"
+      }
+    ]
+  }
+]

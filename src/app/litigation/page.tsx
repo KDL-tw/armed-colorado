@@ -3,10 +3,10 @@ import Link from "next/link";
 import { getLitigationCases } from "@/lib/data/queries";
 import { ContentShell } from "@/components/ContentShell";
 import {
-  NATIONAL_CASES,
   STATUS_LEGEND,
   type NationalCase,
 } from "@/lib/data/national-cases";
+import { loadNationalCases } from "@/lib/data/litigation-data";
 import { STATUS_STYLES, statusColorClass } from "@/lib/ui/status-color";
 
 export const metadata: Metadata = {
@@ -60,6 +60,7 @@ function NationalCaseItem({ c }: { c: NationalCase }) {
 
 export default async function LitigationPage() {
   const cases = await getLitigationCases();
+  const nationalCases = loadNationalCases();
 
   return (
     <ContentShell width="5xl">
@@ -153,7 +154,7 @@ export default async function LitigationPage() {
           opinion.
         </p>
         <ul className="mt-6 space-y-6">
-          {NATIONAL_CASES.map((c) => (
+          {nationalCases.map((c) => (
             <NationalCaseItem key={c.id} c={c} />
           ))}
         </ul>

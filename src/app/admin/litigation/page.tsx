@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { deleteLitigation, upsertLitigation } from "@/lib/actions/admin";
 import { createServiceClient } from "@/lib/supabase/clients";
-import { FALLBACK_CASES } from "@/lib/data/fallback";
+import { loadCoCases } from "@/lib/data/litigation-data";
 
 export default async function AdminLitigationPage() {
   const client = createServiceClient();
-  let cases = FALLBACK_CASES;
+  let cases = loadCoCases();
   if (client) {
     const { data } = await client
       .from("litigation_cases")
