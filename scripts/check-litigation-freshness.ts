@@ -32,7 +32,7 @@
  *     not surface.
  *
  * Run: npx tsx scripts/check-litigation-freshness.ts
- * Env: COURTTLISTENER_API_TOKEN — required for the discovery check; the job
+ * Env: COURTLISTENER_API_TOKEN — required for the discovery check; the job
  *      exits 1 without it (a monitor that cannot search is not a pass).
  */
 
