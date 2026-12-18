@@ -68,10 +68,33 @@ export default async function ConcealedCarryPage() {
     data: sheriffs,
   });
 
+  // Consolidated freshness: the most recent check/update across the three CHP
+  // data jobs (statutes, reciprocity, sheriffs) — one note under the page
+  // title instead of a stamp at the bottom of each section. ISO-8601 strings
+  // compare lexicographically = chronologically.
+  const latestIso = (a: string, b: string) => (a >= b ? a : b);
+  const chpFresh = {
+    checkedAt: latestIso(
+      latestIso(crsFresh.checkedAt, reciprocityFresh.checkedAt),
+      sheriffsFresh.checkedAt,
+    ),
+    updatedAt: latestIso(
+      latestIso(crsFresh.updatedAt, reciprocityFresh.updatedAt),
+      sheriffsFresh.updatedAt,
+    ),
+  };
+
   return (
     <WideGuideLayout
       title="Colorado Concealed Handgun Permit (CHP)"
       lede="The complete guide to Colorado concealed carry: the statutes, how to obtain and renew a CHP, which states honor yours, and every county sheriff's office."
+      stamp={
+        <DataStamp
+          checkedAt={chpFresh.checkedAt}
+          updatedAt={chpFresh.updatedAt}
+          className="mt-3"
+        />
+      }
     >
       {/* ============ 1. Concealed Handgun Carry Laws ============ */}
       <h2 className="font-display text-3xl text-navy">Concealed Handgun Carry Laws</h2>
@@ -200,12 +223,6 @@ export default async function ConcealedCarryPage() {
       <div className="mt-6">
         <UsReciprocityMap topology={usTopology} states={reciprocity.states} />
       </div>
-      {/* Data freshness for the reciprocity job */}
-      <DataStamp
-        checkedAt={reciprocityFresh.checkedAt}
-        updatedAt={reciprocityFresh.updatedAt}
-        className="mt-3"
-      />
 
       {/* ============ 4. Renewing Your CHP ============ */}
       <h2 className="mt-12 font-display text-3xl text-navy">Renewing Your CHP in Colorado</h2>
@@ -217,12 +234,6 @@ export default async function ConcealedCarryPage() {
       <div className="mt-6">
         <StepList steps={crs.renew.steps} exceptions={crs.renew.exceptions} stepLabel="Renewal" />
       </div>
-      {/* Data freshness for the CHP statute/CRS job (laws, obtaining, renewing above) */}
-      <DataStamp
-        checkedAt={crsFresh.checkedAt}
-        updatedAt={crsFresh.updatedAt}
-        className="mt-3"
-      />
 
       {/* ============ 5. Contacting your Sheriff ============ */}
       <h2 className="mt-12 font-display text-3xl text-navy">Contacting Your Sheriff’s Department</h2>
@@ -234,12 +245,6 @@ export default async function ConcealedCarryPage() {
       <div className="mt-6">
         <ColoradoSheriffsMap counties={districts.counties} sheriffs={sheriffs.sheriffs} />
       </div>
-      {/* Data freshness for the county-sheriff job */}
-      <DataStamp
-        checkedAt={sheriffsFresh.checkedAt}
-        updatedAt={sheriffsFresh.updatedAt}
-        className="mt-3"
-      />
 
       <p className="mt-12 text-sm text-muted">
         Statutes and sheriff policies change. This page is refreshed automatically from official sources; the current

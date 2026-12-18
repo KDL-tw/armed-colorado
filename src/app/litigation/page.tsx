@@ -6,13 +6,20 @@ import {
   STATUS_LEGEND,
   type NationalCase,
 } from "@/lib/data/national-cases";
-import { loadNationalCases } from "@/lib/data/litigation-data";
+import { loadNationalCases, CO_CASES_REL } from "@/lib/data/litigation-data";
 import { STATUS_STYLES, statusColorClass } from "@/lib/ui/status-color";
+import { DataStamp } from "@/components/DataStamp";
+import { getDataFreshness } from "@/lib/data/freshness";
 import { LitigationStatusFilter } from "./LitigationStatusFilter";
 
 export const metadata: Metadata = {
   title: "Litigation Tracker",
 };
+
+// Render per request: the "last checked / last updated" note must reflect the
+// case data on disk, which the litigation freshness job rewrites in place —
+// a static build would freeze the note at build time.
+export const dynamic = "force-dynamic";
 
 function NationalCaseItem({ c }: { c: NationalCase }) {
   return (
@@ -67,6 +74,10 @@ export default async function LitigationPage() {
   const cases = await getLitigationCases();
   const nationalCases = loadNationalCases();
 
+  // Data freshness for the litigation tracker job (CO cases are the actively
+  // tracked list; the job records checks for both case files on every run).
+  const casesFresh = await getDataFreshness({ file: CO_CASES_REL });
+
   // Filter options: every status present in either case list, deduped
   // case-insensitively (CO statuses are lowercase, national ones uppercase)
   // and displayed uppercase to match the status badges.
@@ -90,6 +101,13 @@ export default async function LitigationPage() {
         Digestible status updates on Second Amendment and firearms litigation
         involving Colorado. Not a substitute for PACER or counsel.
       </p>
+
+      {/* Data freshness for the litigation tracker job */}
+      <DataStamp
+        checkedAt={casesFresh.checkedAt}
+        updatedAt={casesFresh.updatedAt}
+        className="mt-4"
+      />
 
       <div className="mt-8">
         <label

@@ -53,6 +53,13 @@ export default async function BillwatchPage() {
         Every Colorado gun bill — proposed, passed, or died
       </p>
 
+      {/* Data freshness for the bill catalog job */}
+      <DataStamp
+        checkedAt={catalogFresh.checkedAt}
+        updatedAt={catalogFresh.updatedAt}
+        className="mt-4"
+      />
+
       {/* Search and Filter Controls */}
       <div className="mt-8 flex flex-col gap-4 md:flex-row md:items-center">
         <div className="flex-1">
@@ -245,13 +252,6 @@ export default async function BillwatchPage() {
           })
         )}
       </div>
-
-      {/* Data freshness for the bill catalog job */}
-      <DataStamp
-        checkedAt={catalogFresh.checkedAt}
-        updatedAt={catalogFresh.updatedAt}
-        className="mt-4"
-      />
 
       {/* Legend */}
       <section className="mt-14 border-t border-navy/10 pt-8">

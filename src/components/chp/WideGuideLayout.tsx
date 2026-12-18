@@ -9,10 +9,13 @@ import Link from "next/link";
 export function WideGuideLayout({
   title,
   lede,
+  stamp,
   children,
 }: {
   title: string;
   lede?: React.ReactNode;
+  /** Optional note rendered under the title block (e.g. a DataStamp). */
+  stamp?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
@@ -25,6 +28,7 @@ export function WideGuideLayout({
           {title}
         </h1>
         {lede ? <p className="mt-4 text-lg text-muted">{lede}</p> : null}
+        {stamp ?? null}
         <div className="silver-rule my-8" />
         <div className="prose-guide">{children}</div>
         <p className="mt-12 text-sm text-muted">

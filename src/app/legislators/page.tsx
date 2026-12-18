@@ -187,6 +187,12 @@ export default async function LegislatorsPage({
           <h2 id="house-districts" className="font-display text-3xl text-navy">
             House Districts
           </h2>
+          {/* Data freshness for the district-map job (House + Senate maps below) */}
+          <DataStamp
+            checkedAt={districtsFresh.checkedAt}
+            updatedAt={districtsFresh.updatedAt}
+            className="mt-3"
+          />
           <p className="mt-2 text-muted">
             All 65 Colorado House districts, colored by district, with county boundaries
             underneath and insets for the Denver and Colorado Springs metro areas.
@@ -207,6 +213,12 @@ export default async function LegislatorsPage({
           <h2 id="senate-districts" className="font-display text-3xl text-navy">
             Senate Districts
           </h2>
+          {/* Data freshness for the district-map job (House + Senate maps above/below) */}
+          <DataStamp
+            checkedAt={districtsFresh.checkedAt}
+            updatedAt={districtsFresh.updatedAt}
+            className="mt-3"
+          />
           <p className="mt-2 text-muted">
             All 35 Colorado Senate districts, colored by district, with county boundaries
             underneath and insets for the Denver and Colorado Springs metro areas.
@@ -220,12 +232,6 @@ export default async function LegislatorsPage({
               effectiveSince={districts.effectiveSince}
             />
           </div>
-          {/* Data freshness for the district-map job (House + Senate above) */}
-          <DataStamp
-            checkedAt={districtsFresh.checkedAt}
-            updatedAt={districtsFresh.updatedAt}
-            className="mt-3"
-          />
         </section>
 
         <p className="mt-12 text-sm text-muted">
