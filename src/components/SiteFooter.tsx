@@ -1,9 +1,7 @@
 import Link from "next/link";
 
 const FOOTER_LINKS = [
-  { href: "/vote", label: "Register to Vote" },
   { href: "/legislators", label: "Find Legislators" },
-  { href: "/statutes", label: "Colorado Statutes" },
   { href: "/concealed-carry", label: "Concealed Carry" },
   { href: "/self-defense", label: "Self-Defense" },
   { href: "/civil-engagement", label: "Civil Engagement" },

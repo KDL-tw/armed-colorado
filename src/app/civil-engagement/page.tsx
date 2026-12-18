@@ -25,13 +25,25 @@ const HOW_TOS = [
     description:
       "Request public records from Colorado government agencies — what to ask for, response deadlines, fees, and what to do if you're denied.",
   },
+  {
+    href: "/vote",
+    title: "Register to vote in Colorado",
+    description:
+      "Register to vote or update your Colorado voter registration online, by mail, or in person — with the deadline that applies to each method.",
+  },
+  {
+    href: "/statutes",
+    title: "Colorado Revised Statutes",
+    description:
+      "What the Colorado Revised Statutes (C.R.S.) are, how they are organized and maintained, and where to read the full text of Colorado's codified laws.",
+  },
 ];
 
 export default function CivilEngagementPage() {
   return (
     <GuideLayout
       title="Civil Engagement"
-      lede="Practical guides to participating in Colorado democracy: read a bill, testify at the legislature, and request public records."
+      lede="Practical guides to participating in Colorado democracy — read a bill, testify at the legislature, request public records, register to vote, and find Colorado statutes."
     >
       <div className="mt-2 space-y-4">
         {HOW_TOS.map((item) => (
