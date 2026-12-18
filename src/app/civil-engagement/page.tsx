@@ -8,6 +8,12 @@ export const metadata: Metadata = {
 
 const HOW_TOS = [
   {
+    href: "/vote",
+    title: "Register to vote in Colorado",
+    description:
+      "Register to vote or update your Colorado voter registration online, by mail, or in person — with the deadline that applies to each method.",
+  },
+  {
     href: "/read-a-bill",
     title: "How to read a legislative bill",
     description:
@@ -24,12 +30,6 @@ const HOW_TOS = [
     title: "How to submit a Colorado Open Records (CORA) Act request",
     description:
       "Request public records from Colorado government agencies — what to ask for, response deadlines, fees, and what to do if you're denied.",
-  },
-  {
-    href: "/vote",
-    title: "Register to vote in Colorado",
-    description:
-      "Register to vote or update your Colorado voter registration online, by mail, or in person — with the deadline that applies to each method.",
   },
   {
     href: "/statutes",
