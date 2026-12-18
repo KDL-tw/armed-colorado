@@ -45,15 +45,31 @@ export default function CivilEngagementPage() {
       title="Civil Engagement"
       lede="Practical guides to participating in Colorado democracy — read a bill, testify at the legislature, request public records, register to vote, and find Colorado statutes."
     >
-      <div className="mt-2 space-y-4">
-        {HOW_TOS.map((item) => (
+      <div className="mt-2 divide-y divide-navy/10 border-y border-navy/10">
+        {HOW_TOS.map((item, index) => (
           <Link
             key={item.href}
             href={item.href}
-            className="block border border-navy/10 p-5 transition hover:border-amber"
+            className="guide-row group flex items-baseline gap-4 px-2 py-6 transition-colors hover:bg-cream sm:gap-6 sm:px-4"
           >
-            <h2 className="font-display text-3xl text-navy">{item.title}</h2>
-            <p className="mt-2 text-sm text-muted">{item.description}</p>
+            <span
+              aria-hidden="true"
+              className="font-display text-xl text-silver-muted transition-colors group-hover:text-oxblood"
+            >
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-2xl text-navy underline-offset-4 transition-colors group-hover:text-oxblood group-hover:underline">
+                {item.title}
+              </h2>
+              <p className="mt-1.5 text-sm">{item.description}</p>
+            </div>
+            <span
+              aria-hidden="true"
+              className="text-xl text-silver-muted transition group-hover:translate-x-1 group-hover:text-oxblood"
+            >
+              →
+            </span>
           </Link>
         ))}
       </div>
