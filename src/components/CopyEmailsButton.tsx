@@ -30,7 +30,7 @@ export default function CopyEmailsButton({ emails }: CopyEmailsButtonProps) {
     <button
       type="button"
       onClick={onClick}
-      className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400"
+      className="cursor-pointer rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400"
     >
       {copied ? "Copied!" : `Email Every Member (${emails.length})`}
     </button>

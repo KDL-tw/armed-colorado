@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Find Your Legislators" };
 export const dynamic = "force-dynamic";
 
 function isTabId(v: string | string[] | undefined): v is TabId {
-  return v === "find" || v === "house" || v === "senate";
+  return v === "house" || v === "senate";
 }
 
 export default async function LegislatorsPage({
@@ -26,7 +26,7 @@ export default async function LegislatorsPage({
   const catalog = await loadCommitteeCatalog();
   const districts = loadDistrictsData();
   const params = await searchParams;
-  const initialTab: TabId = isTabId(params.tab) ? params.tab : "find";
+  const initialTab: TabId = isTabId(params.tab) ? params.tab : "house";
 
   const committeeFresh = await getDataFreshness({
     file: "data/committee-catalog.json",
@@ -98,15 +98,15 @@ export default async function LegislatorsPage({
           <h2 id="committees" className="font-display text-3xl text-navy">
             Committee Rosters
           </h2>
-          <div className="mt-4">
-            <LegislatorsTabs catalog={catalog} initialTab={initialTab} />
-          </div>
           {/* Data freshness for the committee-roster job */}
           <DataStamp
             checkedAt={committeeFresh.checkedAt}
             updatedAt={committeeFresh.updatedAt}
             className="mt-3"
           />
+          <div className="mt-4">
+            <LegislatorsTabs catalog={catalog} initialTab={initialTab} />
+          </div>
         </section>
 
         {/* 3 — How districts are determined */}
