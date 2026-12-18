@@ -8,6 +8,7 @@ import {
 } from "@/lib/data/national-cases";
 import { loadNationalCases } from "@/lib/data/litigation-data";
 import { STATUS_STYLES, statusColorClass } from "@/lib/ui/status-color";
+import { LitigationStatusFilter } from "./LitigationStatusFilter";
 
 export const metadata: Metadata = {
   title: "Litigation Tracker",
@@ -15,7 +16,10 @@ export const metadata: Metadata = {
 
 function NationalCaseItem({ c }: { c: NationalCase }) {
   return (
-    <li className="border-t border-navy/10 pt-6">
+    <li
+      data-litigation-status={c.status}
+      className="border-t border-navy/10 pt-6"
+    >
       {/* Title (→ official opinion) left, status badge far right — same pattern as the Colorado list.
           No flex-wrap: a long title must shrink+wrap (min-w-0) rather than push the badge to line 2. */}
       <div className="flex items-baseline justify-between gap-2">
@@ -63,6 +67,19 @@ export default async function LitigationPage() {
   const cases = await getLitigationCases();
   const nationalCases = loadNationalCases();
 
+  // Filter options: every status present in either case list, deduped
+  // case-insensitively (CO statuses are lowercase, national ones uppercase)
+  // and displayed uppercase to match the status badges.
+  const seenStatuses = new Set<string>();
+  const statusOptions: string[] = [];
+  for (const c of [...cases, ...nationalCases]) {
+    const key = c.status.trim().toLowerCase();
+    if (!key || seenStatuses.has(key)) continue;
+    seenStatuses.add(key);
+    statusOptions.push(c.status.trim().toUpperCase());
+  }
+  statusOptions.sort((a, b) => a.localeCompare(b));
+
   return (
     <ContentShell width="5xl">
       <p className="text-sm uppercase tracking-[0.2em] text-oxblood">Courts</p>
@@ -74,13 +91,38 @@ export default async function LitigationPage() {
         involving Colorado. Not a substitute for PACER or counsel.
       </p>
 
+      <div className="mt-8">
+        <label
+          htmlFor="litigation-status-filter"
+          className="mb-1 block text-xs uppercase tracking-wider text-muted"
+        >
+          Filter by Status
+        </label>
+        <select
+          id="litigation-status-filter"
+          className="w-full max-w-xs rounded border border-navy/20 px-3 py-2 text-sm outline-none focus:border-navy focus:ring-1 focus:ring-navy"
+        >
+          <option value="">All Statuses</option>
+          {statusOptions.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
+      </div>
+      <LitigationStatusFilter />
+
       <section className="mt-12">
         <h2 className="font-display text-[33px] text-navy">
           Current Colorado Litigation
         </h2>
-        <ul className="mt-6 space-y-6">
+        <ul id="co-cases-list" className="mt-6 space-y-6">
           {cases.map((c) => (
-            <li key={c.slug} className="border-t border-navy/10 pt-6">
+            <li
+              key={c.slug}
+              data-litigation-status={c.status}
+              className="border-t border-navy/10 pt-6"
+            >
               <div className="flex items-baseline justify-between gap-2">
                 <h2 className="min-w-0 font-display text-3xl text-navy">
                   {c.docket_url ? (
@@ -121,7 +163,9 @@ export default async function LitigationPage() {
                 </p>
               ) : null}
               {c.defendants ? (
-                <p className="max-w-3xl text-sm text-muted">{c.defendants}</p>
+                <p className="max-w-3xl text-sm text-muted">
+                  {c.defendants}
+                </p>
               ) : null}
               {!c.plaintiffs && !c.defendants && c.parties ? (
                 <p className="mt-2 max-w-3xl text-sm text-muted">
@@ -143,6 +187,13 @@ export default async function LitigationPage() {
             </li>
           ))}
         </ul>
+        <p
+          data-litigation-empty-for="co-cases-list"
+          className="mt-6 text-sm text-muted"
+          style={{ display: "none" }}
+        >
+          No Colorado cases match this status.
+        </p>
       </section>
 
       <section className="mt-16">
@@ -154,11 +205,18 @@ export default async function LitigationPage() {
           States, in order of decision. Titles link to the official majority
           opinion.
         </p>
-        <ul className="mt-6 space-y-6">
+        <ul id="national-cases-list" className="mt-6 space-y-6">
           {nationalCases.map((c) => (
             <NationalCaseItem key={c.id} c={c} />
           ))}
         </ul>
+        <p
+          data-litigation-empty-for="national-cases-list"
+          className="mt-6 text-sm text-muted"
+          style={{ display: "none" }}
+        >
+          No national cases match this status.
+        </p>
       </section>
 
       {/* Legend at the bottom of the page */}
