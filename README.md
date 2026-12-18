@@ -19,7 +19,9 @@ Reference site for Colorado firearms law: Billwatch (268 gun bills across 29 yea
 | `/alerts` | Email alert signup (Resend when configured) |
 | `/events` | Events calendar (admin-managed) |
 | `/concealed-carry` | Concealed Handgun Permit (CHP) guide: CRS statutes, obtain/renew steps, US reciprocity map, county sheriff map (local JSON) |
-| `/ccw-renewal` · `/gun-trusts` · `/restore-rights` · `/self-defense` · `/statutes` · `/testify` · `/testifying` · `/vote` | Civic guides (shared `GuideLayout`) |
+| `/civil-engagement` | Civic-engagement hub: numbered index of the civic guides below |
+| `/ccw-renewal` · `/cora-requests` · `/read-a-bill` · `/statutes` · `/testify` · `/testifying` · `/vote` | Civic guides (shared `GuideLayout`) |
+| `/gun-trusts` · `/restore-rights` · `/self-defense` | Coming Soon placeholders (originals archived under `src/app/_archive`) |
 | `/admin` | Password-protected CMS (Content, Litigation, Events, Analytics, API health) — see [Admin gate](#admin-gate) |
 
 ## Local development
