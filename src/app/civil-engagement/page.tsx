@@ -52,7 +52,7 @@ export default function CivilEngagementPage() {
             href={item.href}
             className="block border border-navy/10 p-5 transition hover:border-amber"
           >
-            <h2 className="font-display text-2xl text-navy">{item.title}</h2>
+            <h2 className="font-display text-3xl text-navy">{item.title}</h2>
             <p className="mt-2 text-sm text-muted">{item.description}</p>
           </Link>
         ))}

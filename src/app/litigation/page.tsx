@@ -23,7 +23,7 @@ function NationalCaseItem({ c }: { c: NationalCase }) {
       {/* Title (→ official opinion) left, status badge far right — same pattern as the Colorado list.
           No flex-wrap: a long title must shrink+wrap (min-w-0) rather than push the badge to line 2. */}
       <div className="flex items-baseline justify-between gap-2">
-        <h3 className="min-w-0 font-display text-3xl text-navy">
+        <h3 className="min-w-0 font-display text-2xl text-navy">
           <a
             href={c.opinionUrl}
             target="_blank"
@@ -113,7 +113,7 @@ export default async function LitigationPage() {
       <LitigationStatusFilter />
 
       <section className="mt-12">
-        <h2 className="font-display text-[33px] text-navy">
+        <h2 className="font-display text-3xl text-navy">
           Current Colorado Litigation
         </h2>
         <ul id="co-cases-list" className="mt-6 space-y-6">
@@ -124,7 +124,7 @@ export default async function LitigationPage() {
               className="border-t border-navy/10 pt-6"
             >
               <div className="flex items-baseline justify-between gap-2">
-                <h2 className="min-w-0 font-display text-3xl text-navy">
+                <h2 className="min-w-0 font-display text-2xl text-navy">
                   {c.docket_url ? (
                     <a
                       href={c.docket_url}
@@ -197,7 +197,7 @@ export default async function LitigationPage() {
       </section>
 
       <section className="mt-16">
-        <h2 className="font-display text-[33px] text-navy">
+        <h2 className="font-display text-3xl text-navy">
           National Landmark 2A Cases
         </h2>
         <p className="mt-2 max-w-2xl text-sm text-muted">
